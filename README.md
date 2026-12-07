@@ -1,0 +1,57 @@
+# 2026 학생주도 학술주제탐구 프로젝트 발표회
+
+행사 안내 · 프로젝트 부스 · 관람 신청 페이지 (GitHub + Vercel + Supabase)
+
+## 파일 구성
+
+| 파일 | 설명 |
+|---|---|
+| `index.html` | 메인 페이지 (행사 안내 / 프로젝트 부스 / 관람 신청) |
+| `admin.html` | 운영자 전용 신청자 목록 (`/admin` 주소로 접속) |
+| `config.js` | Supabase 주소와 anon key 입력 |
+| `supabase/schema.sql` | DB 테이블과 보안 규칙 (한 번만 실행) |
+| `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
+| `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | 파비콘 |
+| `logo.png` | 교육지원청 로고 (기존 파일을 이 폴더에 넣어 주세요) |
+| `vercel.json` | `/admin` 짧은 주소, 검색 노출 차단 |
+
+## 설정 순서
+
+### 1. Supabase
+1. [supabase.com](https://supabase.com)에서 새 프로젝트를 만듭니다.
+2. `supabase/schema.sql` 맨 아래 `teacher@example.com`을 **운영자 이메일**로 바꿉니다.
+3. **SQL Editor**에 파일 내용을 통째로 붙여넣고 **Run** 합니다.
+4. **Authentication → Users → Add user**에서 같은 이메일로 계정을 만듭니다. (Auto Confirm 체크)
+5. **Authentication → Sign In / Providers**에서 **Allow new users to sign up**을 끕니다.
+   (운영자 외에 누구도 계정을 만들지 못하게 하는 설정입니다.)
+6. **Project Settings → API**에서 `Project URL`과 `anon public` 키를 복사합니다.
+
+### 2. config.js
+```js
+window.APP_CONFIG = {
+  SUPABASE_URL: 'https://xxxx.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOi...'
+};
+```
+> anon key는 공개되어도 괜찮습니다. **service_role key는 절대 넣지 마세요.**
+
+### 3. GitHub → Vercel
+1. 이 폴더를 GitHub 저장소에 올립니다.
+2. Vercel에서 **Add New → Project → 저장소 선택 → Deploy** (Framework: Other, 빌드 설정 없음)
+3. 배포 주소에서 신청이 되는지, `/admin`에서 목록이 보이는지 확인합니다.
+
+## 보안 구조
+- 누구나 **신청(저장)만** 할 수 있고, 다른 사람의 신청 내용은 볼 수 없습니다.
+- 목록 조회·삭제는 `admins` 테이블에 등록된 이메일로 로그인한 운영자만 가능합니다.
+- 같은 연락처로는 한 번만 신청됩니다.
+- 운영자를 추가하려면 SQL Editor에서:
+  ```sql
+  insert into public.admins (email) values ('another@school.kr');
+  ```
+  그리고 Authentication에서 같은 이메일로 계정을 만듭니다.
+
+## 행사 후
+개인정보 보유 기간에 맞춰 `/admin`에서 CSV로 백업한 뒤 데이터를 파기합니다.
+```sql
+delete from public.applicants;
+```

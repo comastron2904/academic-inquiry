@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>신청자 관리 · 2026 학생주도 학술주제탐구 프로젝트</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta name="theme-color" content="#2563EB" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Pretendard', system-ui, sans-serif; background: #F4F8FF; color: #0F172A; word-break: keep-all; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    .card { background: rgba(255,255,255,.88); backdrop-filter: blur(14px); border: 1px solid rgba(37,99,235,.14); box-shadow: 0 10px 30px -12px rgba(37,99,235,.12); }
+    .bg-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle at 10% 0%, rgba(6,182,212,.18), transparent 45%),
+                  radial-gradient(circle at 90% 30%, rgba(37,99,235,.14), transparent 45%); }
+    .chip-on { background: linear-gradient(90deg, #2563EB, #06B6D4); color: #fff; border-color: transparent; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="bg-glow"></div>
+
+  <!-- 상단 바 -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-blue-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <img src="/favicon.svg" alt="" class="w-7 h-7" />
+        <span class="text-sm font-bold text-slate-800">학술주제탐구 발표회</span>
+        <span class="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100">ADMIN</span>
+      </a>
+      <div id="who" class="hidden items-center gap-2">
+        <span id="who-email" class="hidden sm:inline text-xs text-slate-500"></span>
+        <button onclick="logout()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-blue-100 hover:border-blue-300 text-xs font-bold text-slate-600 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> 로그아웃
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- 설정 안내 -->
+    <div id="view-config" class="hidden card rounded-3xl p-8 max-w-lg mx-auto text-center">
+      <i data-lucide="plug-zap" class="w-8 h-8 text-blue-500 mx-auto mb-3"></i>
+      <h1 class="text-lg font-extrabold">Supabase 연결이 필요합니다</h1>
+      <p class="text-sm text-slate-500 mt-2">config.js 파일에 SUPABASE_URL과 SUPABASE_ANON_KEY를 입력해 주세요.</p>
+    </div>
+
+    <!-- 로그인 -->
+    <div id="view-login" class="hidden card rounded-3xl p-7 sm:p-8 max-w-sm mx-auto mt-6">
+      <div class="flex items-center gap-2.5 mb-5">
+        <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </span>
+        <div>
+          <span class="font-mono-tech text-[10px] font-bold tracking-widest text-cyan-600 block">OPERATOR LOGIN</span>
+          <h1 class="text-lg font-extrabold">운영자 로그인</h1>
+        </div>
+      </div>
+      <form onsubmit="login(event)" class="space-y-3">
+        <input id="login-email" type="email" autocomplete="username" placeholder="이메일"
+          class="w-full h-11 px-4 rounded-xl border border-blue-200/80 bg-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100" />
+        <input id="login-pw" type="password" autocomplete="current-password" placeholder="비밀번호"
+          class="w-full h-11 px-4 rounded-xl border border-blue-200/80 bg-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100" />
+        <p id="login-error" class="hidden text-xs font-semibold text-rose-500"></p>
+        <button id="login-btn" type="submit"
+          class="w-full h-11 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-sm font-bold shadow-md shadow-blue-500/20 disabled:opacity-60">로그인</button>
+      </form>
+    </div>
+
+    <!-- 관리 화면 -->
+    <div id="view-admin" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 block mb-1">APPLICANTS</span>
+          <h1 class="text-2xl font-extrabold tracking-tight">관람 신청자 목록</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="loadRows()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-300 text-xs sm:text-sm font-bold text-slate-700 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> 새로고침
+          </button>
+          <button onclick="downloadCsv()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-blue-600 text-white text-xs sm:text-sm font-bold transition">
+            <i data-lucide="download" class="w-4 h-4"></i> 엑셀(CSV) 다운로드
+          </button>
+        </div>
+      </div>
+
+      <!-- 통계 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="stats"></div>
+
+      <!-- 필터 -->
+      <div class="card rounded-3xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2" id="chips"></div>
+        <div class="relative w-full lg:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-blue-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="q" type="search" oninput="render()" placeholder="성함 · 소속 · 연락처 · 목적 검색"
+            class="w-full h-10 pl-10 pr-4 rounded-full border border-blue-200/80 bg-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100" />
+        </div>
+      </div>
+
+      <!-- 표 -->
+      <div class="card rounded-3xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gradient-to-b from-blue-50 to-cyan-50/60 text-slate-700">
+              <tr class="text-left">
+                <th class="px-4 py-3 font-bold w-12 text-center">No</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap">신청 일시</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap">성함</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap">구분</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap">소속</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap">연락처</th>
+                <th class="px-4 py-3 font-bold">관람 목적</th>
+                <th class="px-4 py-3 font-bold w-16 text-center">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-blue-50"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="hidden p-10 text-center text-sm text-slate-500">신청 내역이 없습니다.</p>
+      </div>
+      <p class="text-[11px] text-slate-400">※ 개인정보가 포함된 화면입니다. 사용 후 반드시 로그아웃하고, 행사 종료 후에는 신청 데이터를 파기해 주세요.</p>
+    </div>
+
+    <!-- 권한 없음 -->
+    <div id="view-denied" class="hidden card rounded-3xl p-8 max-w-lg mx-auto text-center">
+      <i data-lucide="shield-alert" class="w-8 h-8 text-rose-500 mx-auto mb-3"></i>
+      <h1 class="text-lg font-extrabold">운영자 권한이 없는 계정입니다</h1>
+      <p class="text-sm text-slate-500 mt-2">Supabase의 admins 테이블에 이 이메일을 등록해야 신청 목록을 볼 수 있습니다.</p>
+      <button onclick="logout()" class="mt-5 px-5 py-2 rounded-full bg-slate-900 text-white text-sm font-bold">다른 계정으로 로그인</button>
+    </div>
+  </main>
+
+  <!-- 토스트 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity">
+    <div class="bg-white/95 border border-blue-200 text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl"><span id="toast-msg"></span></div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    const ROLES = ['학생', '학부모', '관내 교육공동체 일원'];
+    const ROLE_COLORS = { '학생': 'bg-blue-50 text-blue-700', '학부모': 'bg-violet-50 text-violet-700', '관내 교육공동체 일원': 'bg-cyan-50 text-cyan-700' };
+    let rows = [];
+    let roleFilter = 'all';
+
+    const cfg = window.APP_CONFIG || {};
+    const sb = (window.supabase && cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('YOUR-PROJECT'))
+      ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY)
+      : null;
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function show(view) {
+      ['config', 'login', 'admin', 'denied'].forEach((v) => $(`view-${v}`).classList.toggle('hidden', v !== view));
+      lucide.createIcons();
+    }
+
+    function toast(msg) {
+      $('toast-msg').textContent = msg;
+      $('toast').classList.replace('opacity-0', 'opacity-100');
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => $('toast').classList.replace('opacity-100', 'opacity-0'), 2200);
+    }
+
+    function fmt(ts) {
+      const d = new Date(ts);
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    /* ---------- 인증 ---------- */
+    async function init() {
+      if (!sb) return show('config');
+      const { data } = await sb.auth.getSession();
+      if (data.session) return afterLogin(data.session.user);
+      show('login');
+    }
+
+    async function login(e) {
+      e.preventDefault();
+      const btn = $('login-btn');
+      $('login-error').classList.add('hidden');
+      btn.disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $('login-email').value.trim(),
+        password: $('login-pw').value
+      });
+      btn.disabled = false;
+      if (error) {
+        $('login-error').textContent = '이메일 또는 비밀번호가 올바르지 않습니다.';
+        $('login-error').classList.remove('hidden');
+        return;
+      }
+      afterLogin(data.user);
+    }
+
+    async function afterLogin(user) {
+      $('who').classList.replace('hidden', 'flex');
+      $('who-email').textContent = user.email;
+      const { data: ok, error } = await sb.rpc('is_admin');
+      if (error || !ok) return show('denied');
+      show('admin');
+      loadRows();
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      rows = [];
+      $('who').classList.replace('flex', 'hidden');
+      $('login-pw').value = '';
+      show('login');
+    }
+
+    /* ---------- 목록 ---------- */
+    async function loadRows() {
+      const { data, error } = await sb.from('applicants')
+        .select('id, created_at, name, role, org, phone, purpose')
+        .order('created_at', { ascending: false })
+        .range(0, 9999);
+      if (error) { console.error(error); return toast('목록을 불러오지 못했습니다.'); }
+      rows = data || [];
+      render();
+    }
+
+    function filtered() {
+      const q = $('q').value.trim().toLowerCase();
+      return rows.filter((r) =>
+        (roleFilter === 'all' || r.role === roleFilter) &&
+        (!q || [r.name, r.org, r.phone, r.purpose].some((v) => String(v ?? '').toLowerCase().includes(q))));
+    }
+
+    function render() {
+      // 통계
+      const count = (role) => rows.filter((r) => r.role === role).length;
+      const stat = (label, n, cls) => `
+        <div class="card rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-500">${label}</p>
+          <p class="mt-1 text-2xl font-extrabold ${cls}">${n}<span class="text-sm font-bold text-slate-400 ml-1">명</span></p>
+        </div>`;
+      $('stats').innerHTML = stat('전체 신청', rows.length, 'text-slate-900') +
+        stat('학생', count('학생'), 'text-blue-600') +
+        stat('학부모', count('학부모'), 'text-violet-600') +
+        stat('관내 교육공동체 일원', count('관내 교육공동체 일원'), 'text-cyan-600');
+
+      // 필터 칩
+      $('chips').innerHTML = ['all', ...ROLES].map((r) => `
+        <button onclick="setRole('${r}')" class="px-4 py-2 rounded-full border border-blue-100 bg-white text-xs sm:text-sm font-bold text-slate-600 transition ${roleFilter === r ? 'chip-on' : 'hover:border-blue-300'}">
+          ${r === 'all' ? '전체' : r}
+        </button>`).join('');
+
+      // 표
+      const list = filtered();
+      $('rows').innerHTML = list.map((r, i) => `
+        <tr class="hover:bg-blue-50/40">
+          <td class="px-4 py-3 text-center font-mono-tech text-xs text-slate-400">${list.length - i}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-500">${fmt(r.created_at)}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-900">${esc(r.name)}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${ROLE_COLORS[r.role] || ''}">${esc(r.role)}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap text-slate-600">${esc(r.org || '-')}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-700">${esc(r.phone)}</td>
+          <td class="px-4 py-3 text-slate-600 min-w-[220px]">${esc(r.purpose)}</td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="removeRow(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+      $('empty').classList.toggle('hidden', list.length > 0);
+      lucide.createIcons();
+    }
+
+    function setRole(r) { roleFilter = r; render(); }
+
+    async function removeRow(id) {
+      const target = rows.find((r) => r.id === id);
+      if (!target || !confirm(`${target.name}님의 신청 내역을 삭제할까요?`)) return;
+      const { error } = await sb.from('applicants').delete().eq('id', id);
+      if (error) return toast('삭제하지 못했습니다.');
+      rows = rows.filter((r) => r.id !== id);
+      render();
+      toast('삭제했습니다.');
+    }
+
+    /* ---------- CSV (엑셀에서 한글 깨짐 방지용 BOM 포함) ---------- */
+    function downloadCsv() {
+      const list = filtered();
+      if (!list.length) return toast('내려받을 신청 내역이 없습니다.');
+      const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const head = ['신청 일시', '성함', '구분', '소속', '연락처', '관람 목적'];
+      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.org || '', r.phone, r.purpose].map(cell).join(','));
+      const csv = '﻿' + [head.map(cell).join(','), ...body].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `관람신청자_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    init();
+  </script>
+</body>
+</html>
