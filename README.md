@@ -11,6 +11,7 @@
 | `config.js` | Supabase 주소와 anon key 입력 |
 | `supabase/schema.sql` | DB 테이블과 보안 규칙 (처음 한 번만 실행) |
 | `supabase/migration_01_add_position.sql` | 직급 칸 추가 (schema.sql을 이미 실행한 경우에만) |
+| `supabase/fix_all.sql` | 신청이 안 될 때 한 번에 맞추기 (여러 번 실행해도 안전) |
 | `supabase/migration_02_add_studylab.sql` | 스터디랩 참관 여부 칸 추가 (schema.sql을 이미 실행한 경우에만) |
 | `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | 파비콘 |
@@ -79,3 +80,15 @@ window.APP_CONFIG = {
 ```sql
 delete from public.applicants;
 ```
+
+## 신청이 안 될 때
+신청 버튼을 누르면 빨간 글씨로 오류 코드가 나옵니다.
+
+| 화면 문구 / 오류 코드 | 원인 | 해결 |
+|---|---|---|
+| 신청 서버가 아직 연결되지 않았습니다 | `config.js` 미입력 | URL·anon key 입력 후 재배포 |
+| `PGRST204`, `42703` | DB에 직급·스터디랩 칸이 없음 | `supabase/fix_all.sql` 실행 |
+| `42501` | 권한(RLS·grant) 문제 | `supabase/fix_all.sql` 실행 |
+| `PGRST205`, `42P01` | 테이블이 없음 | `supabase/fix_all.sql` 실행 |
+| `23514` | 입력값이 DB 규칙과 다름 | `supabase/fix_all.sql` 실행 |
+| `network` | 주소 오타 또는 Supabase 프로젝트 일시정지 | `config.js` 주소 확인, 대시보드에서 프로젝트 Restore |
