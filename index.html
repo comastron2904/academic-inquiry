@@ -685,7 +685,7 @@
             <p class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-2.5">
               <i data-lucide="clock" class="w-4 h-4 text-cyan-500"></i> 운영 일정
             </p>
-            <div class="overflow-hidden rounded-2xl border border-blue-100 bg-white">
+            <div class="hidden sm:block overflow-hidden rounded-2xl border border-blue-100 bg-white">
               <table id="schedule-table" class="w-full table-fixed text-center text-[11px] sm:text-[13px] leading-snug border-collapse">
                 <thead>
                   <tr>
@@ -707,6 +707,76 @@
                 </tbody>
               </table>
             </div>
+<ol id="schedule-mobile" class="sm:hidden space-y-2">
+  <li class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-blue-50">
+      <span class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">1</span>
+        <span class="text-sm font-extrabold text-slate-900">사전 준비</span>
+      </span>
+      <span class="font-mono-tech text-xs font-bold text-blue-600">15:00 이전</span>
+    </div>
+    <dl class="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1.5 text-[12.5px] leading-snug">
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#94A3B8"></span>준비</dt><dd class="text-slate-700">발표 자료 설치 및 행사장 준비</dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#0EA5E9"></span>관람</dt><dd class="text-slate-700">사전 안내</dd>
+    </dl>
+  </li>
+  <li class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-blue-50">
+      <span class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">2</span>
+        <span class="text-sm font-extrabold text-slate-900">6교시</span>
+      </span>
+      <span class="font-mono-tech text-xs font-bold text-blue-600">15:00~15:50</span>
+    </div>
+    <dl class="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1.5 text-[12.5px] leading-snug">
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#2563EB"></span>부스 발표</dt><dd class="text-slate-700">전시 및 부스형 발표 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">15:00~17:00</span></dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#06B6D4"></span>작품 상영</dt><dd class="text-slate-700">1회차 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">15:05~15:20</span><br>2회차 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">15:30~15:45</span></dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#6366F1"></span>프레젠테이션</dt><dd class="text-slate-700">리허설</dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#0EA5E9"></span>관람</dt><dd class="text-slate-700"><b class="text-slate-900">1학년 관람</b></dd>
+    </dl>
+  </li>
+  <li class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-blue-50">
+      <span class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">3</span>
+        <span class="text-sm font-extrabold text-slate-900">7교시</span>
+      </span>
+      <span class="font-mono-tech text-xs font-bold text-blue-600">16:00~16:50</span>
+    </div>
+    <dl class="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1.5 text-[12.5px] leading-snug">
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#2563EB"></span>부스 발표</dt><dd class="text-slate-700">전시 및 부스형 발표 (계속)</dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#06B6D4"></span>작품 상영</dt><dd class="text-slate-700">3회차 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">16:05~16:20</span><br>4회차 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">16:30~16:45</span></dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#6366F1"></span>프레젠테이션</dt><dd class="text-slate-700">리허설 → 학교별 대표 학술주제탐구 발표 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">16:30~</span></dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#0EA5E9"></span>관람</dt><dd class="text-slate-700"><b class="text-slate-900">2학년 관람</b></dd>
+    </dl>
+  </li>
+  <li class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-blue-50">
+      <span class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">4</span>
+        <span class="text-sm font-extrabold text-slate-900">방과후</span>
+      </span>
+      <span class="font-mono-tech text-xs font-bold text-blue-600">16:50~17:30</span>
+    </div>
+    <dl class="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1.5 text-[12.5px] leading-snug">
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#2563EB"></span>부스 발표</dt><dd class="text-slate-700">전시 및 부스형 발표 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">~17:00</span></dd>
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#6366F1"></span>프레젠테이션</dt><dd class="text-slate-700">학교별 대표 학술주제탐구 발표 <span class="font-mono-tech font-bold text-blue-600 whitespace-nowrap">~17:30</span></dd>
+    </dl>
+  </li>
+  <li class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-blue-50">
+      <span class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">5</span>
+        <span class="text-sm font-extrabold text-slate-900">행사 종료</span>
+      </span>
+      <span class="font-mono-tech text-xs font-bold text-blue-600">17:30 이후</span>
+    </div>
+    <dl class="grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1.5 text-[12.5px] leading-snug">
+      <dt class="flex items-start gap-1.5 font-semibold text-slate-500"><span class="mt-[6px] w-1.5 h-1.5 rounded-full shrink-0" style="background:#94A3B8"></span>정리</dt><dd class="text-slate-700">행사장 정리 및 원상 복구</dd>
+    </dl>
+  </li>
+</ol>
           </div>
         </div>
 
@@ -715,7 +785,7 @@
           <p class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-2.5">
             <i data-lucide="list-checks" class="w-4 h-4 text-indigo-500"></i> 행사장별 운영 내용 및 방법
           </p>
-          <div class="overflow-hidden rounded-2xl border border-blue-100 bg-white">
+          <div class="hidden sm:block overflow-hidden rounded-2xl border border-blue-100 bg-white">
             <table id="venue-table" class="w-full table-fixed text-center text-[11px] sm:text-[13px] leading-snug border-collapse">
               <thead>
                 <tr>
@@ -734,6 +804,60 @@
               </tbody>
             </table>
           </div>
+<div id="venue-mobile" class="sm:hidden space-y-2">
+  <div class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">1</span>
+      <span class="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700">1F</span>
+      <span class="text-sm font-extrabold text-slate-900">온책마루</span>
+    </div>
+    <p class="text-[12.5px] text-slate-700 leading-snug">사회·역사·경영 분야 학술주제탐구 전시 및 부스형 발표</p>
+  </div>
+  <div class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">2</span>
+      <span class="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700">2F</span>
+      <span class="text-sm font-extrabold text-slate-900">체육관</span>
+    </div>
+    <p class="text-[12.5px] text-slate-700 leading-snug">공학·생명·보건·교육 분야 학술주제탐구 전시 및 부스형 발표</p>
+  </div>
+  <div class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">3</span>
+      <span class="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700">2F</span>
+      <span class="text-sm font-extrabold text-slate-900">홈베이스</span>
+    </div>
+    <p class="text-[12.5px] text-slate-700 leading-snug">인문·예술 분야 학술주제탐구 전시 및 부스형 발표</p>
+  </div>
+  <div class="rounded-2xl border border-cyan-100 bg-cyan-50/50 p-3.5">
+    <p class="text-[11px] font-bold text-cyan-700 mb-1.5">온책마루 · 체육관 · 홈베이스 공통 운영 방법</p>
+    <ul class="space-y-1 text-[12.5px] text-slate-700 leading-snug"><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>A1 규격 발표 자료 2매를 활용한 부스형 전시</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>탐구 과정 및 결과에 대한 구술 발표</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>관람객과의 질의응답 및 상호 피드백</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>개별 부스 관람 확인 도장 부여</span></li></ul>
+  </div>
+  <div class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">4</span>
+      <span class="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700">1F</span>
+      <span class="text-sm font-extrabold text-slate-900">시청각실</span>
+    </div>
+    <p class="text-[12.5px] text-slate-700 leading-snug">대학생 연계 영화 제작 실습 프로젝트 작품 상영</p>
+    <div class="mt-2.5 pt-2.5 border-t border-blue-50">
+      <p class="text-[11px] font-bold text-cyan-700 mb-1">세부 운영 방법</p>
+      <ul class="space-y-1 text-[12.5px] text-slate-700 leading-snug"><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>교시별 2회씩 총 4회 상영</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>회차별 상영 시간에 따른 입·퇴장 관리</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>작품 관람 후 퇴장 시 도장 부여</span></li></ul>
+    </div>
+  </div>
+  <div class="rounded-2xl border border-blue-100 bg-white p-3.5">
+    <div class="flex items-center gap-2 mb-1.5">
+      <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 font-mono-tech text-[11px] font-bold flex items-center justify-center">5</span>
+      <span class="font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-blue-100/80 text-blue-700">2F</span>
+      <span class="text-sm font-extrabold text-slate-900">스터디랩</span>
+    </div>
+    <p class="text-[12.5px] text-slate-700 leading-snug">학교별 대표 학술주제탐구 프레젠테이션 발표 및 질의응답<span class="block text-[11px] text-slate-500 mt-0.5">(경기창조고 대표학생 11025 이윤진)</span></p>
+    <div class="mt-2.5 pt-2.5 border-t border-blue-50">
+      <p class="text-[11px] font-bold text-cyan-700 mb-1">세부 운영 방법</p>
+      <ul class="space-y-1 text-[12.5px] text-slate-700 leading-snug"><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>학교별 대표 학생의 프레젠테이션 발표</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>질의응답을 통한 학교 간 학술적 교류</span></li><li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full shrink-0" style="background:#06B6D4"></span><span>지정 인원에 한하여 참관</span></li></ul>
+    </div>
+  </div>
+</div>
         </div>
       </div>
 
@@ -1006,13 +1130,13 @@
               <p class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-2">
                 <i data-lucide="clock" class="w-4 h-4 text-cyan-500"></i> 운영 일정
               </p>
-              <div id="apply-schedule" class="apply-mini overflow-hidden rounded-2xl border border-blue-100 bg-white"></div>
+              <div id="apply-schedule" class="apply-mini"></div>
             </div>
             <div>
               <p class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-2">
                 <i data-lucide="list-checks" class="w-4 h-4 text-indigo-500"></i> 행사장별 운영 내용 및 방법
               </p>
-              <div id="apply-venue" class="apply-mini overflow-hidden rounded-2xl border border-blue-100 bg-white"></div>
+              <div id="apply-venue" class="apply-mini"></div>
             </div>
           </div>
         </div>
@@ -1468,12 +1592,18 @@
 
     /* ---------- 신청 ---------- */
     function fillApplyTables() {
-      [['schedule-table', 'apply-schedule'], ['venue-table', 'apply-venue']].forEach(([src, dst]) => {
+      [['schedule-table', 'schedule-mobile', 'apply-schedule'], ['venue-table', 'venue-mobile', 'apply-venue']].forEach(([tableId, mobileId, dst]) => {
         const box = document.getElementById(dst);
         if (box.childElementCount) return;
-        const t = document.getElementById(src).cloneNode(true);
+        // 태블릿·PC: 표 / 모바일: 카드
+        const wrap = document.createElement('div');
+        wrap.className = 'hidden sm:block overflow-hidden rounded-2xl border border-blue-100 bg-white';
+        const t = document.getElementById(tableId).cloneNode(true);
         t.removeAttribute('id');
-        box.appendChild(t);
+        wrap.appendChild(t);
+        const m = document.getElementById(mobileId).cloneNode(true);
+        m.removeAttribute('id');
+        box.append(wrap, m);
       });
     }
 
