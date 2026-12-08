@@ -101,7 +101,7 @@
         <div class="flex flex-wrap gap-2" id="chips"></div>
         <div class="relative w-full lg:w-72">
           <i data-lucide="search" class="w-4 h-4 text-blue-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="q" type="search" oninput="render()" placeholder="성함 · 소속 · 연락처 · 목적 검색"
+          <input id="q" type="search" oninput="render()" placeholder="성함 · 직급 · 소속 · 연락처 · 목적 검색"
             class="w-full h-10 pl-10 pr-4 rounded-full border border-blue-200/80 bg-white text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100" />
         </div>
       </div>
@@ -116,6 +116,7 @@
                 <th class="px-4 py-3 font-bold whitespace-nowrap">신청 일시</th>
                 <th class="px-4 py-3 font-bold whitespace-nowrap">성함</th>
                 <th class="px-4 py-3 font-bold whitespace-nowrap">구분</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap">직급</th>
                 <th class="px-4 py-3 font-bold whitespace-nowrap">소속</th>
                 <th class="px-4 py-3 font-bold whitespace-nowrap">연락처</th>
                 <th class="px-4 py-3 font-bold">관람 목적</th>
@@ -224,7 +225,7 @@
     /* ---------- 목록 ---------- */
     async function loadRows() {
       const { data, error } = await sb.from('applicants')
-        .select('id, created_at, name, role, org, phone, purpose')
+        .select('id, created_at, name, role, position, org, phone, purpose')
         .order('created_at', { ascending: false })
         .range(0, 9999);
       if (error) { console.error(error); return toast('목록을 불러오지 못했습니다.'); }
@@ -236,7 +237,7 @@
       const q = $('q').value.trim().toLowerCase();
       return rows.filter((r) =>
         (roleFilter === 'all' || r.role === roleFilter) &&
-        (!q || [r.name, r.org, r.phone, r.purpose].some((v) => String(v ?? '').toLowerCase().includes(q))));
+        (!q || [r.name, r.position, r.org, r.phone, r.purpose].some((v) => String(v ?? '').toLowerCase().includes(q))));
     }
 
     function render() {
@@ -266,6 +267,7 @@
           <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-500">${fmt(r.created_at)}</td>
           <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-900">${esc(r.name)}</td>
           <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${ROLE_COLORS[r.role] || ''}">${esc(r.role)}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap text-slate-600">${esc(r.position || '-')}</td>
           <td class="px-4 py-3 whitespace-nowrap text-slate-600">${esc(r.org || '-')}</td>
           <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-700">${esc(r.phone)}</td>
           <td class="px-4 py-3 text-slate-600 min-w-[220px]">${esc(r.purpose)}</td>
@@ -296,8 +298,8 @@
       const list = filtered();
       if (!list.length) return toast('내려받을 신청 내역이 없습니다.');
       const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const head = ['신청 일시', '성함', '구분', '소속', '연락처', '관람 목적'];
-      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.org || '', r.phone, r.purpose].map(cell).join(','));
+      const head = ['신청 일시', '성함', '구분', '직급', '소속', '연락처', '관람 목적'];
+      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.position || '', r.org || '', r.phone, r.purpose].map(cell).join(','));
       const csv = '﻿' + [head.map(cell).join(','), ...body].join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

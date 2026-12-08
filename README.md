@@ -9,7 +9,8 @@
 | `index.html` | 메인 페이지 (행사 안내 / 프로젝트 부스 / 관람 신청) |
 | `admin.html` | 운영자 전용 신청자 목록 (`/admin` 주소로 접속) |
 | `config.js` | Supabase 주소와 anon key 입력 |
-| `supabase/schema.sql` | DB 테이블과 보안 규칙 (한 번만 실행) |
+| `supabase/schema.sql` | DB 테이블과 보안 규칙 (처음 한 번만 실행) |
+| `supabase/migration_01_add_position.sql` | 직급 칸 추가 (schema.sql을 이미 실행한 경우에만) |
 | `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | 파비콘 |
 | `logo.png` | 교육지원청 로고 (기존 파일을 이 폴더에 넣어 주세요) |

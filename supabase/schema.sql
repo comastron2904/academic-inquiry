@@ -9,6 +9,7 @@ create table if not exists public.applicants (
   id          bigint generated always as identity primary key,
   name        text        not null check (char_length(name) between 1 and 20),
   role        text        not null check (role in ('학생', '학부모', '관내 교육공동체 일원')),
+  position    text        check (position is null or char_length(position) <= 20),
   org         text        check (org is null or char_length(org) <= 40),
   phone       text        not null unique check (phone ~ '^01[016789]-[0-9]{3,4}-[0-9]{4}$'),
   purpose     text        not null check (char_length(purpose) between 1 and 200),
@@ -17,6 +18,10 @@ create table if not exists public.applicants (
   -- 교육공동체 일원은 소속 필수
   constraint org_required check (
     role <> '관내 교육공동체 일원' or (org is not null and char_length(org) > 0)
+  ),
+  -- 교육공동체 일원은 직급 필수 (교사 / 교감 / 교장 / 장학사 / 기타 직접 입력)
+  constraint position_required check (
+    role <> '관내 교육공동체 일원' or (position is not null and char_length(position) > 0)
   )
 );
 

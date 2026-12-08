@@ -925,6 +925,34 @@
               </div>
             </div>
 
+            <div id="apply-position-wrap" class="hidden">
+              <span class="text-xs font-bold text-slate-700 block mb-1.5">직급 <span class="text-rose-500">*</span></span>
+              <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="직급">
+                <label class="cursor-pointer">
+                  <input type="radio" name="apply-position" value="교사" class="sr-only peer" />
+                  <span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교사</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="apply-position" value="교감" class="sr-only peer" />
+                  <span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교감</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="apply-position" value="교장" class="sr-only peer" />
+                  <span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교장</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="apply-position" value="장학사" class="sr-only peer" />
+                  <span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">장학사</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="apply-position" value="기타" class="sr-only peer" />
+                  <span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">기타</span>
+                </label>
+              </div>
+              <input id="apply-position-etc" type="text" maxlength="20" placeholder="기타 직급을 입력하세요 (예: 주무관)" aria-label="기타 직급"
+                class="hidden mt-2 w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
+            </div>
+
             <div id="apply-org-wrap" class="hidden">
               <label for="apply-org" class="text-xs font-bold text-slate-700 block mb-1.5">소속 <span class="text-rose-500">*</span></label>
               <input id="apply-org" type="text" maxlength="40" placeholder="예: ○○중학교, ○○교육지원청" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
@@ -945,7 +973,7 @@
             <div class="rounded-2xl border border-blue-100 bg-blue-50/50 p-3.5">
               <p class="text-xs font-bold text-slate-800 mb-1.5">개인정보 수집 및 이용 동의 <span class="text-rose-500">*</span></p>
               <ul class="text-[11px] text-slate-600 leading-relaxed space-y-0.5 mb-2.5">
-                <li>· 수집 항목: 성함, 구분, 소속(교육공동체 일원), 연락처, 관람 목적</li>
+                <li>· 수집 항목: 성함, 구분, 직급·소속(교육공동체 일원), 연락처, 관람 목적</li>
                 <li>· 이용 목적: 발표회 관람 신청 확인 및 행사 안내</li>
                 <li>· 보유 기간: 행사 종료 후 지체 없이 파기</li>
                 <li>· 동의를 거부할 수 있으며, 거부 시 관람 신청이 제한됩니다.</li>
@@ -1457,9 +1485,26 @@
     function toggleOrgField() {
       const isCommunity = getRadio('apply-role') === '관내 교육공동체 일원';
       document.getElementById('apply-org-wrap').classList.toggle('hidden', !isCommunity);
-      if (!isCommunity) document.getElementById('apply-org').value = '';
+      document.getElementById('apply-position-wrap').classList.toggle('hidden', !isCommunity);
+      if (!isCommunity) {
+        document.getElementById('apply-org').value = '';
+        document.querySelectorAll('input[name="apply-position"]').forEach((r) => { r.checked = false; });
+      }
+      togglePositionEtc();
     }
     document.querySelectorAll('input[name="apply-role"]').forEach((r) => r.addEventListener('change', toggleOrgField));
+
+    // 직급 '기타' 선택 시 직접 입력 칸 표시
+    function togglePositionEtc() {
+      const etc = document.getElementById('apply-position-etc');
+      const on = getRadio('apply-position') === '기타';
+      etc.classList.toggle('hidden', !on);
+      if (!on) etc.value = '';
+    }
+    document.querySelectorAll('input[name="apply-position"]').forEach((r) => r.addEventListener('change', () => {
+      togglePositionEtc();
+      if (getRadio('apply-position') === '기타') document.getElementById('apply-position-etc').focus();
+    }));
 
     function openApplyModal() {
       document.getElementById('apply-form').reset();
@@ -1481,12 +1526,16 @@
       const name = document.getElementById('apply-name').value.trim();
       const role = getRadio('apply-role');
       const org = document.getElementById('apply-org').value.trim();
+      const positionPick = getRadio('apply-position');
+      const position = positionPick === '기타' ? document.getElementById('apply-position-etc').value.trim() : positionPick;
       const phone = document.getElementById('apply-phone').value.trim();
       const purpose = document.getElementById('apply-purpose').value.trim();
       const consent = getRadio('apply-consent');
 
       if (!name) return showApplyError('성함을 입력해 주세요.');
       if (!role) return showApplyError('구분(학생 / 학부모 / 관내 교육공동체 일원)을 선택해 주세요.');
+      if (role === '관내 교육공동체 일원' && !positionPick) return showApplyError('직급을 선택해 주세요.');
+      if (role === '관내 교육공동체 일원' && !position) return showApplyError('기타 직급을 입력해 주세요.');
       if (role === '관내 교육공동체 일원' && !org) return showApplyError('소속을 입력해 주세요.');
       if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) return showApplyError('연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)');
       if (!purpose) return showApplyError('관람 목적을 입력해 주세요.');
@@ -1501,6 +1550,7 @@
       const { error } = await sb.from('applicants').insert({
         name,
         role,
+        position: role === '관내 교육공동체 일원' ? position : null,
         org: role === '관내 교육공동체 일원' ? org : null,
         phone,
         purpose,
