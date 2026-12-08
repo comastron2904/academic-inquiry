@@ -1932,6 +1932,25 @@
       const wanted = (q || (!USE_HASH && h) || '').replace(/^\/+|\/+$/g, '');
       if (wanted) history.replaceState({ inApp: false }, '', routeUrl(wanted));
       else history.replaceState({ inApp: false }, '', location.href);
+
+      // 링크로 바로 들어온 경우에도 뒤로가기가 사이트 밖으로 나가지 않도록
+      // 이전 화면 기록을 아래에 깔아둠
+      //   /apply      → [홈] → 신청 팝업        (뒤로: 팝업 닫힘 → 홈)
+      //   /floor-map  → [홈] → [행사 안내] → 배치도 팝업
+      //   /booth/gym  → [홈] → 체육관 부스
+      const route = readRoute();
+      const head = route.split('/')[0];
+      const KNOWN = ['info', 'booth', 'apply', 'leaflet', 'floor-map', 'goal'];
+      if (!route || !KNOWN.includes(head)) return;
+      const chain = [''];
+      if (head === 'floor-map' || head === 'goal') chain.push('info');
+      history.replaceState({ inApp: true }, '', routeUrl(chain[0]));
+      chain.slice(1).forEach((r) => history.pushState({ inApp: true }, '', routeUrl(r)));
+      history.pushState({ inApp: true }, '', routeUrl(route));
+      if (head in POPUP_ROUTES) {
+        baseRoute = chain[chain.length - 1];
+        popupPushed = true;            // 닫기 버튼도 뒤로가기와 똑같이 동작
+      }
     })();
     render(readRoute());
   </script>
