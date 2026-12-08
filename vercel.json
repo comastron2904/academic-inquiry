@@ -1,18 +1,44 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/info", "destination": "/index.html" },
-    { "source": "/booth", "destination": "/index.html" },
-    { "source": "/booth/:venue", "destination": "/index.html" },
-    { "source": "/apply", "destination": "/index.html" },
-    { "source": "/leaflet", "destination": "/index.html" },
-    { "source": "/floor-map", "destination": "/index.html" },
-    { "source": "/goal/:n", "destination": "/index.html" }
+    {
+      "source": "/info",
+      "destination": "/"
+    },
+    {
+      "source": "/booth",
+      "destination": "/"
+    },
+    {
+      "source": "/booth/:venue",
+      "destination": "/"
+    },
+    {
+      "source": "/apply",
+      "destination": "/"
+    },
+    {
+      "source": "/leaflet",
+      "destination": "/"
+    },
+    {
+      "source": "/floor-map",
+      "destination": "/"
+    },
+    {
+      "source": "/goal/:n",
+      "destination": "/"
+    }
   ],
   "headers": [
     {
       "source": "/admin",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
