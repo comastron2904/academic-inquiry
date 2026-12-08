@@ -277,6 +277,10 @@
       box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.45);
     }
     details > summary::-webkit-details-marker { display: none; }
+    /* 모바일: 부스 장소 선택을 세그먼트 버튼으로 */
+    @media (max-width: 639px) {
+      #filter-chips .filter-chip.bg-white { background: transparent; border-color: transparent; }
+    }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -930,12 +934,12 @@
 
       <!-- 장소(분야) 필터 칩 & 검색 -->
       <div class="glass-white-card rounded-3xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-2" id="filter-chips">
-          <button type="button" data-venue="all" onclick="go('booth', { replace: true })" class="filter-chip px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer">전체</button>
-          <button type="button" data-venue="gym" onclick="go('booth/gym', { replace: true })" class="filter-chip px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer">체육관 <span class="opacity-70 font-medium">· 공학, 생명&amp;보건, 교육</span></button>
-          <button type="button" data-venue="home" onclick="go('booth/home', { replace: true })" class="filter-chip px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer">홈베이스 <span class="opacity-70 font-medium">· 인문, 예술</span></button>
-          <button type="button" data-venue="book" onclick="go('booth/book', { replace: true })" class="filter-chip px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer">온책마루 <span class="opacity-70 font-medium">· 사회, 역사, 경영</span></button>
-          <button type="button" data-venue="av" onclick="go('booth/av', { replace: true })" class="filter-chip px-4 py-2 rounded-full text-xs sm:text-sm transition cursor-pointer">시청각실 <span class="opacity-70 font-medium">· 영화 제작 프로젝트 작품 상영</span></button>
+        <div class="grid grid-cols-[0.75fr_1fr_1.15fr_1.15fr_1.15fr] gap-0.5 p-1 rounded-2xl bg-blue-50/80 border border-blue-100 sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:p-0 sm:rounded-none sm:bg-transparent sm:border-0" id="filter-chips">
+          <button type="button" data-venue="all" onclick="go('booth', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">전체</button>
+          <button type="button" data-venue="gym" onclick="go('booth/gym', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">체육관 <span class="hidden sm:inline opacity-70 font-medium">· 공학, 생명&amp;보건, 교육</span></button>
+          <button type="button" data-venue="home" onclick="go('booth/home', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">홈베이스 <span class="hidden sm:inline opacity-70 font-medium">· 인문, 예술</span></button>
+          <button type="button" data-venue="book" onclick="go('booth/book', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">온책마루 <span class="hidden sm:inline opacity-70 font-medium">· 사회, 역사, 경영</span></button>
+          <button type="button" data-venue="av" onclick="go('booth/av', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">시청각실 <span class="hidden sm:inline opacity-70 font-medium">· 영화 제작 프로젝트 작품 상영</span></button>
         </div>
         <div class="relative w-full xl:w-72 shrink-0">
           <i data-lucide="search" class="w-4 h-4 text-blue-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
