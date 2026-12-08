@@ -11,6 +11,7 @@
 | `config.js` | Supabase 주소와 anon key 입력 |
 | `supabase/schema.sql` | DB 테이블과 보안 규칙 (처음 한 번만 실행) |
 | `supabase/migration_01_add_position.sql` | 직급 칸 추가 (schema.sql을 이미 실행한 경우에만) |
+| `supabase/migration_02_add_studylab.sql` | 스터디랩 참관 여부 칸 추가 (schema.sql을 이미 실행한 경우에만) |
 | `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | 파비콘 |
 | `logo.png` | 교육지원청 로고 (기존 파일을 이 폴더에 넣어 주세요) |

@@ -120,6 +120,7 @@
                 <th class="px-4 py-3 font-bold whitespace-nowrap">소속</th>
                 <th class="px-4 py-3 font-bold whitespace-nowrap">연락처</th>
                 <th class="px-4 py-3 font-bold">관람 목적</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap text-center">스터디랩</th>
                 <th class="px-4 py-3 font-bold w-16 text-center">삭제</th>
               </tr>
             </thead>
@@ -148,7 +149,7 @@
   <script>
     lucide.createIcons();
 
-    const ROLES = ['학생', '학부모', '관내 교육공동체 일원'];
+    const ROLES = ['학부모', '관내 교육공동체 일원'];
     const ROLE_COLORS = { '학생': 'bg-blue-50 text-blue-700', '학부모': 'bg-violet-50 text-violet-700', '관내 교육공동체 일원': 'bg-cyan-50 text-cyan-700' };
     let rows = [];
     let roleFilter = 'all';
@@ -225,7 +226,7 @@
     /* ---------- 목록 ---------- */
     async function loadRows() {
       const { data, error } = await sb.from('applicants')
-        .select('id, created_at, name, role, position, org, phone, purpose')
+        .select('id, created_at, name, role, position, org, phone, purpose, studylab')
         .order('created_at', { ascending: false })
         .range(0, 9999);
       if (error) { console.error(error); return toast('목록을 불러오지 못했습니다.'); }
@@ -236,7 +237,7 @@
     function filtered() {
       const q = $('q').value.trim().toLowerCase();
       return rows.filter((r) =>
-        (roleFilter === 'all' || r.role === roleFilter) &&
+        (roleFilter === 'all' || (roleFilter === 'studylab' ? r.studylab : r.role === roleFilter)) &&
         (!q || [r.name, r.position, r.org, r.phone, r.purpose].some((v) => String(v ?? '').toLowerCase().includes(q))));
     }
 
@@ -249,14 +250,14 @@
           <p class="mt-1 text-2xl font-extrabold ${cls}">${n}<span class="text-sm font-bold text-slate-400 ml-1">명</span></p>
         </div>`;
       $('stats').innerHTML = stat('전체 신청', rows.length, 'text-slate-900') +
-        stat('학생', count('학생'), 'text-blue-600') +
         stat('학부모', count('학부모'), 'text-violet-600') +
-        stat('관내 교육공동체 일원', count('관내 교육공동체 일원'), 'text-cyan-600');
+        stat('관내 교육공동체 일원', count('관내 교육공동체 일원'), 'text-cyan-600') +
+        stat('스터디랩 참관 신청', rows.filter((r) => r.studylab).length, 'text-indigo-600');
 
       // 필터 칩
-      $('chips').innerHTML = ['all', ...ROLES].map((r) => `
+      $('chips').innerHTML = ['all', ...ROLES, 'studylab'].map((r) => `
         <button onclick="setRole('${r}')" class="px-4 py-2 rounded-full border border-blue-100 bg-white text-xs sm:text-sm font-bold text-slate-600 transition ${roleFilter === r ? 'chip-on' : 'hover:border-blue-300'}">
-          ${r === 'all' ? '전체' : r}
+          ${r === 'all' ? '전체' : r === 'studylab' ? '스터디랩 참관' : r}
         </button>`).join('');
 
       // 표
@@ -271,6 +272,7 @@
           <td class="px-4 py-3 whitespace-nowrap text-slate-600">${esc(r.org || '-')}</td>
           <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-700">${esc(r.phone)}</td>
           <td class="px-4 py-3 text-slate-600 min-w-[220px]">${esc(r.purpose)}</td>
+          <td class="px-4 py-3 text-center">${r.studylab ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">참관</span>' : '<span class="text-slate-300">-</span>'}</td>
           <td class="px-4 py-3 text-center">
             <button onclick="removeRow(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -298,8 +300,8 @@
       const list = filtered();
       if (!list.length) return toast('내려받을 신청 내역이 없습니다.');
       const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const head = ['신청 일시', '성함', '구분', '직급', '소속', '연락처', '관람 목적'];
-      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.position || '', r.org || '', r.phone, r.purpose].map(cell).join(','));
+      const head = ['신청 일시', '성함', '구분', '직급', '소속', '연락처', '관람 목적', '스터디랩 참관'];
+      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.position || '', r.org || '', r.phone, r.purpose, r.studylab ? '신청' : ''].map(cell).join(','));
       const csv = '﻿' + [head.map(cell).join(','), ...body].join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

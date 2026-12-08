@@ -8,11 +8,12 @@
 create table if not exists public.applicants (
   id          bigint generated always as identity primary key,
   name        text        not null check (char_length(name) between 1 and 20),
-  role        text        not null check (role in ('학생', '학부모', '관내 교육공동체 일원')),
+  role        text        not null check (role in ('학부모', '관내 교육공동체 일원')),
   position    text        check (position is null or char_length(position) <= 20),
   org         text        check (org is null or char_length(org) <= 40),
   phone       text        not null unique check (phone ~ '^01[016789]-[0-9]{3,4}-[0-9]{4}$'),
   purpose     text        not null check (char_length(purpose) between 1 and 200),
+  studylab    boolean     not null default false,   -- 스터디랩 참관 신청 여부
   consent     boolean     not null check (consent = true),
   created_at  timestamptz not null default now(),
   -- 교육공동체 일원은 소속 필수
