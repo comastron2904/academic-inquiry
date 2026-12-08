@@ -1149,17 +1149,33 @@
                 class="w-full px-4 py-2.5 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition resize-none"></textarea>
             </div>
 
-            <div>
-              <span class="text-xs font-bold text-slate-700 block mb-1">스터디랩 참관 신청 <span class="text-rose-500">*</span></span>
-              <p class="text-[11px] text-slate-500 leading-snug mb-1.5">2층 스터디랩 · 학교별 대표 학술주제탐구 프레젠테이션 발표 및 질의응답 <span class="font-mono-tech font-bold text-blue-600">16:30~17:30</span><br>지정 인원에 한하여 참관할 수 있습니다.</p>
+            <div class="rounded-2xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50/90 to-violet-50/60 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="presentation" class="w-4 h-4 text-indigo-600"></i>
+                  <span class="text-[13px] font-extrabold text-slate-900">스터디랩 참관 신청 <span class="text-rose-500">*</span></span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10.5px] font-bold shrink-0">
+                  <i data-lucide="users" class="w-3 h-3"></i> 지정 인원 한정
+                </span>
+              </div>
+              <dl class="space-y-1 text-[11.5px] leading-snug mb-2.5">
+                <div class="flex gap-2"><dt class="w-9 shrink-0 font-bold text-indigo-700">장소</dt><dd class="text-slate-700">2층 스터디랩</dd></div>
+                <div class="flex gap-2"><dt class="w-9 shrink-0 font-bold text-indigo-700">시간</dt><dd class="text-slate-700"><span class="font-mono-tech font-bold text-indigo-700">16:30 ~ 17:30</span></dd></div>
+                <div class="flex gap-2"><dt class="w-9 shrink-0 font-bold text-indigo-700">내용</dt><dd class="text-slate-700">학교별 대표 학생의 학술주제탐구 프레젠테이션 발표 및 질의응답</dd></div>
+              </dl>
+              <p class="flex gap-1.5 text-[11.5px] leading-snug text-indigo-900 bg-white/80 border border-indigo-100 rounded-xl px-2.5 py-2 mb-2.5">
+                <i data-lucide="info" class="w-3.5 h-3.5 mt-px shrink-0 text-indigo-600"></i>
+                <span><b>스터디랩은 지정된 인원에 한하여 참관할 수 있는 공간</b>입니다. 이 항목은 <b>스터디랩 발표 참관</b>에 대한 신청이며, 다른 행사장(온책마루 · 체육관 · 홈베이스 · 시청각실) 관람과는 별개입니다.</span>
+              </p>
               <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="스터디랩 참관 신청 여부">
               <label class="cursor-pointer">
                 <input type="radio" name="apply-studylab" value="yes" class="sr-only peer" />
-                <span class="block text-center px-3 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">참관 신청</span>
+                <span class="block text-center px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-indigo-600 peer-checked:to-violet-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-200 transition">스터디랩 참관 신청</span>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="apply-studylab" value="no" class="sr-only peer" />
-                <span class="block text-center px-3 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">신청 안 함</span>
+                <span class="block text-center px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-indigo-600 peer-checked:to-violet-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-200 transition">신청 안 함</span>
               </label>
               </div>
             </div>
