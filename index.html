@@ -262,9 +262,23 @@
     .apply-mini td span.block { font-size: 10px !important; }
     .apply-mini ul { gap: 0; }
     .apply-mini ul > li + li { margin-top: 1px !important; }
+    /* ===== 모바일(640px 미만): 홈 / 행사 안내 / 프로젝트 부스를 별도 화면으로 ===== */
+    @media (max-width: 639px) {
+      body[data-mview="home"] main { display: none; }
+      body[data-mview="info"] header.hero-aurora-surface,
+      body[data-mview="booth"] header.hero-aurora-surface { display: none; }
+      body[data-mview="home"] footer { margin-top: 1.5rem; }
+    }
+    body[data-mview="home"]  .mtab[data-mtab="home"],
+    body[data-mview="info"]  .mtab[data-mtab="info"],
+    body[data-mview="booth"] .mtab[data-mtab="booth"] {
+      background: linear-gradient(90deg, #2563EB, #06B6D4);
+      color: #fff;
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.45);
+    }
   </style>
 </head>
-<body class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
+<body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
 
   <!-- 은은하게 움직이는 배경 레이어 -->
   <div id="bg-motion" aria-hidden="true">
@@ -305,18 +319,33 @@
     </div>
   </div>
 
+  <!-- ==================== 모바일 전용 상단 탭 (640px 미만) ==================== -->
+  <nav aria-label="모바일 메뉴" class="sm:hidden sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-blue-100/80 px-3 py-2">
+    <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-blue-50/80 border border-blue-100">
+      <button type="button" data-mtab="home" onclick="setMobileView('home')" class="mtab inline-flex items-center justify-center gap-1.5 py-2 rounded-full text-[13px] font-bold text-slate-500 transition">
+        <i data-lucide="house" class="w-3.5 h-3.5"></i>홈
+      </button>
+      <button type="button" data-mtab="info" onclick="setMobileView('info')" class="mtab inline-flex items-center justify-center gap-1.5 py-2 rounded-full text-[13px] font-bold text-slate-500 transition">
+        <i data-lucide="compass" class="w-3.5 h-3.5"></i>행사 안내
+      </button>
+      <button type="button" data-mtab="booth" onclick="setMobileView('booth')" class="mtab inline-flex items-center justify-center gap-1.5 py-2 rounded-full text-[13px] font-bold text-slate-500 transition">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>프로젝트 부스
+      </button>
+    </div>
+  </nav>
+
   <!-- ==================== 2. 브라이트 퓨처리스틱 히어로 섹션 ==================== -->
   <header class="hero-aurora-surface border-b border-blue-100/90">
     <div class="aurora-orb-1"></div>
     <div class="aurora-orb-2"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-7">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-10 items-center">
         
         <!-- 좌측 7컬럼: 글로우 필 태그, 메인 타이틀, 슬로건 슬롯, CTA 버튼 2종 -->
-        <div class="lg:col-span-7 space-y-3.5">
+        <div class="contents sm:block lg:col-span-7 sm:space-y-3.5">
           <!-- 글로우 필 태그 -->
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-blue-200/80 shadow-sm shadow-blue-500/10">
+          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-blue-200/80 shadow-sm shadow-blue-500/10">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-500"></i>
             <span class="font-display font-mono-tech text-xs font-bold tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">
               2026 ACADEMIC PROJECT
@@ -324,7 +353,7 @@
           </div>
 
           <!-- 대형 타이틀 -->
-          <h1 class="text-[28px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-tight leading-[1.2] text-slate-900">
+          <h1 class="order-1 sm:order-none text-[23px] sm:text-[34px] lg:text-[38px] font-extrabold tracking-tight leading-[1.25] text-slate-900">
             <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500">
               2026 학생주도
             </span>
@@ -332,7 +361,7 @@
           </h1>
 
           <!-- 서브타이틀/슬로건 와이어프레임 슬롯 -->
-          <div class="max-w-xl rounded-2xl px-4 py-2.5 flex items-center gap-3 bg-white/80 border border-blue-100 border-l-4 border-l-cyan-400 shadow-sm shadow-blue-500/5">
+          <div class="hidden sm:flex max-w-xl rounded-2xl px-4 py-2.5 items-center gap-3 bg-white/80 border border-blue-100 border-l-4 border-l-cyan-400 shadow-sm shadow-blue-500/5">
             <span class="w-7 h-7 rounded-xl bg-blue-100/80 text-blue-600 flex items-center justify-center shrink-0">
               <i data-lucide="quote" class="w-3.5 h-3.5"></i>
             </span>
@@ -343,29 +372,29 @@
           </div>
 
           <!-- 필(Pill)형 CTA 버튼 그룹 -->
-          <div class="pt-0.5 flex flex-wrap items-center gap-2.5">
+          <div class="order-3 sm:order-none grid grid-cols-3 gap-2 sm:pt-0.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
             <button
               type="button"
               onclick="openModal('leaflet-modal')"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
+              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
             >
               <i data-lucide="file-text" class="w-4 h-4"></i>
-              <span>참가 안내 리플릿</span>
+              <span class="sm:hidden">리플릿</span><span class="hidden sm:inline">참가 안내 리플릿</span>
             </button>
 
             <button
               type="button"
-              onclick="switchTab('booth')"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 hover:bg-white border border-blue-200/90 text-slate-800 hover:text-blue-600 font-bold text-sm shadow-sm transition-all cursor-pointer"
+              onclick="goTab('booth')"
+              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-white/90 hover:bg-white border border-blue-200/90 text-slate-800 hover:text-blue-600 font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
             >
-              <span>부스 둘러보기</span>
+              <span class="sm:hidden">부스 보기</span><span class="hidden sm:inline">부스 둘러보기</span>
               <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-500"></i>
             </button>
 
             <button
               type="button"
               onclick="openApplyModal()"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-blue-600 text-white font-bold text-sm shadow-lg shadow-slate-900/20 transition-all cursor-pointer"
+              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/20 transition-all cursor-pointer"
             >
               <i data-lucide="user-plus" class="w-4 h-4"></i>
               <span>신청하기</span>
@@ -374,79 +403,79 @@
         </div>
 
         <!-- 우측 5컬럼: 2x2 프로스티드 글래스 벤토 그리드 -->
-        <div class="lg:col-span-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="order-2 sm:order-none lg:col-span-5">
+          <div class="grid grid-cols-2 gap-2 sm:gap-3">
             
             <!-- 벤토 카드 1: 일시 -->
-            <div class="glass-white-card rounded-2xl p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <span class="flex items-center gap-2">
+            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <span class="flex items-center gap-1.5 sm:gap-2">
                   <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-sm shadow-blue-500/20">
                     <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                   </span>
                   <span class="text-xs font-bold text-slate-700">일시</span>
                 </span>
-                <span class="font-mono-tech text-[10px] font-bold tracking-widest text-blue-400 uppercase">DATE // 01</span>
+                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-blue-400 uppercase">DATE // 01</span>
               </div>
               <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-3 py-1.5 bg-blue-50/70 border border-blue-100">
-                  <p class="text-sm font-bold text-slate-900">2026. 12. 22(화)</p>
-                  <p class="font-mono-tech text-xs font-bold text-blue-600 mt-0.5">15:00 ~ 18:00</p>
+                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-blue-50/70 border border-blue-100">
+                  <p class="text-[13px] sm:text-sm font-bold text-slate-900">2026. 12. 22(화)</p>
+                  <p class="font-mono-tech text-[11px] sm:text-xs font-bold text-blue-600 mt-0.5">15:00 ~ 18:00</p>
                 </div>
               </div>
             </div>
 
             <!-- 벤토 카드 2: 장소 -->
-            <div class="glass-white-card rounded-2xl p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <span class="flex items-center gap-2">
+            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <span class="flex items-center gap-1.5 sm:gap-2">
                   <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-400 text-white flex items-center justify-center shadow-sm shadow-cyan-500/20">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
                   </span>
                   <span class="text-xs font-bold text-slate-700">장소</span>
                 </span>
-                <span class="font-mono-tech text-[10px] font-bold tracking-widest text-cyan-500 uppercase">VENUE // 02</span>
+                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-cyan-500 uppercase">VENUE // 02</span>
               </div>
               <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-3 py-1.5 bg-cyan-50/70 border border-cyan-100">
-                  <p class="text-sm font-bold text-slate-900">경기창조고</p>
-                  <p class="text-xs font-semibold text-cyan-700 mt-0.5">안성맞춤 스터디랩 등</p>
+                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-cyan-50/70 border border-cyan-100">
+                  <p class="text-[13px] sm:text-sm font-bold text-slate-900">경기창조고</p>
+                  <p class="text-[11px] sm:text-xs font-semibold text-cyan-700 mt-0.5">안성맞춤 스터디랩 등</p>
                 </div>
               </div>
             </div>
 
             <!-- 벤토 카드 3: 대상 -->
-            <div class="glass-white-card rounded-2xl p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <span class="flex items-center gap-2">
+            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <span class="flex items-center gap-1.5 sm:gap-2">
                   <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
                     <i data-lucide="users" class="w-3.5 h-3.5"></i>
                   </span>
                   <span class="text-xs font-bold text-slate-700">관람자</span>
                 </span>
-                <span class="font-mono-tech text-[10px] font-bold tracking-widest text-indigo-400 uppercase">TARGET // 03</span>
+                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-indigo-400 uppercase">TARGET // 03</span>
               </div>
               <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-3 py-1.5 bg-indigo-50/70 border border-indigo-100">
-                  <p class="text-sm font-bold text-slate-900">본교 1·2학년 학생</p>
-                  <p class="text-xs font-semibold text-indigo-700 mt-0.5 leading-snug">참여 희망 학부모 및 관내 교육공동체 일원</p>
+                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-indigo-50/70 border border-indigo-100">
+                  <p class="text-[13px] sm:text-sm font-bold text-slate-900">본교 1·2학년 학생</p>
+                  <p class="text-[11px] sm:text-xs font-semibold text-indigo-700 mt-0.5 leading-snug">참여 희망 학부모 및 관내 교육공동체 일원</p>
                 </div>
               </div>
             </div>
 
             <!-- 벤토 카드 4: 운영 방식 -->
-            <div class="glass-white-card rounded-2xl p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-2">
-                <span class="flex items-center gap-2">
+            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <span class="flex items-center gap-1.5 sm:gap-2">
                   <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 text-white flex items-center justify-center shadow-sm shadow-sky-500/20">
                     <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
                   </span>
                   <span class="text-xs font-bold text-slate-700">운영 내용</span>
                 </span>
-                <span class="font-mono-tech text-[10px] font-bold tracking-widest text-sky-500 uppercase">FORMAT // 04</span>
+                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-sky-500 uppercase">FORMAT // 04</span>
               </div>
               <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-3 py-1.5 bg-sky-50/70 border border-sky-100">
+                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-sky-50/70 border border-sky-100">
                   <ul class="space-y-0.5 text-[11px] sm:text-xs font-semibold text-slate-800 leading-snug">
                     <li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full bg-sky-500 shrink-0"></span><span>학술주제탐구 부스형 발표</span></li>
                     <li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full bg-sky-500 shrink-0"></span><span>프레젠테이션 발표</span></li>
@@ -464,7 +493,7 @@
   </header>
 
   <!-- ==================== 3. 플로팅 글래스 필(Pill) 탭 내비게이션 ==================== -->
-  <div class="sticky top-3 z-30 px-4 sm:px-6 lg:px-8 mt-4">
+  <div class="hidden sm:block sticky top-3 z-30 px-4 sm:px-6 lg:px-8 mt-4">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       
       <!-- 플로팅 글래스 필 컨테이너 -->
@@ -509,7 +538,7 @@
   </div>
 
   <!-- ==================== 4. 메인 콘텐츠 영역 ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10">
 
     <!-- ============================================================
          [TAB 1] 행사 안내 (Event Guide)
@@ -532,7 +561,7 @@
                   <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">프로젝트 개요 및 추진 배경</h2>
                 </div>
               </div>
-              <span class="font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">BLOCK 01</span>
+              <span class="hidden sm:inline font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">BLOCK 01</span>
             </div>
 
             <!-- 추진 목적 회전 스테이지 (큰 박스) -->
@@ -580,7 +609,7 @@
                 <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">행사 위치</h2>
               </div>
             </div>
-            <span class="font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">BLOCK 02</span>
+            <span class="hidden sm:inline font-mono-tech text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">BLOCK 02</span>
           </div>
 
           <!-- 지도 (경기창조고등학교) -->
@@ -1116,6 +1145,33 @@
     }
 
     /* ============================================================
+     * 모바일 화면 전환 (#home / #info / #booth) · 뒤로가기 지원
+     * ============================================================ */
+    const isMobile = () => window.matchMedia('(max-width: 639px)').matches;
+
+    function applyHash() {
+      const v = location.hash.slice(1);
+      const view = (v === 'info' || v === 'booth') ? v : 'home';
+      document.body.dataset.mview = view;
+      if (view !== 'home') switchTab(view);
+      if (isMobile()) window.scrollTo(0, 0);
+    }
+
+    function setMobileView(view) {
+      const h = '#' + view;
+      if (location.hash === h) applyHash();
+      else location.hash = h;
+    }
+
+    // 히어로의 '부스 둘러보기': 모바일은 새 화면으로, 태블릿·PC는 기존처럼 탭 전환
+    function goTab(key) {
+      if (isMobile()) setMobileView(key);
+      else switchTab(key);
+    }
+
+    window.addEventListener('hashchange', applyHash);
+
+    /* ============================================================
      * 프로젝트 부스 (장소별 분류 · 검색)
      * ============================================================ */
     const VENUES = [
@@ -1526,6 +1582,7 @@
 
     document.getElementById('map-modal-img').src = document.getElementById('floor-map-img').src;
     selectFilter('all');
+    applyHash();
     renderGoalChips();
     showGoal(0);
   </script>
