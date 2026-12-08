@@ -13,7 +13,8 @@
 | `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` | 파비콘 |
 | `logo.png` | 교육지원청 로고 (기존 파일을 이 폴더에 넣어 주세요) |
-| `vercel.json` | `/admin` 짧은 주소, 검색 노출 차단 |
+| `vercel.json` | 화면별 주소 연결, `/admin` 짧은 주소, 검색 노출 차단 |
+| `404.html` | 없는 주소 → 홈으로 이동 |
 
 ## 설정 순서
 
@@ -39,6 +40,27 @@ window.APP_CONFIG = {
 1. 이 폴더를 GitHub 저장소에 올립니다.
 2. Vercel에서 **Add New → Project → 저장소 선택 → Deploy** (Framework: Other, 빌드 설정 없음)
 3. 배포 주소에서 신청이 되는지, `/admin`에서 목록이 보이는지 확인합니다.
+
+## 주소 목록 (QR·링크 공유용)
+
+배포 주소가 `https://example.vercel.app`이라면:
+
+| 주소 | 열리는 화면 |
+|---|---|
+| `/` | 홈 (일시·장소·관람자·운영 내용) |
+| `/info` | 행사 안내 |
+| `/booth` | 프로젝트 부스 전체 |
+| `/booth/gym` | 체육관 부스 (공학, 생명&보건, 교육) |
+| `/booth/home` | 홈베이스 부스 (인문, 예술) |
+| `/booth/book` | 온책마루 부스 (사회, 역사, 경영) |
+| `/booth/av` | 시청각실 (영화 작품 상영) |
+| `/apply` | 관람 신청 팝업 |
+| `/leaflet` | 참가 안내 리플릿 팝업 |
+| `/floor-map` | 공간 배치도 확대 팝업 |
+| `/goal/1` ~ `/goal/4` | 추진 목적 상세 팝업 |
+| `/admin` | 운영자 신청자 목록 |
+
+없는 주소로 들어오면 홈으로 이동합니다. 주소를 추가하려면 `vercel.json`의 `rewrites`와 `index.html`의 `render()`를 함께 수정하세요.
 
 ## 보안 구조
 - 누구나 **신청(저장)만** 할 수 있고, 다른 사람의 신청 내용은 볼 수 없습니다.
