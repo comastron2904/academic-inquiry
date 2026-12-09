@@ -120,7 +120,7 @@
                 <th class="px-4 py-3 font-bold whitespace-nowrap">소속</th>
                 <th class="px-4 py-3 font-bold whitespace-nowrap">연락처</th>
                 <th class="px-4 py-3 font-bold">관람 목적</th>
-                <th class="px-4 py-3 font-bold whitespace-nowrap text-center">스터디랩</th>
+                <th class="px-4 py-3 font-bold whitespace-nowrap text-center">관람 방식</th>
                 <th class="px-4 py-3 font-bold w-16 text-center">삭제</th>
               </tr>
             </thead>
@@ -272,7 +272,7 @@
           <td class="px-4 py-3 whitespace-nowrap text-slate-600">${esc(r.org || '-')}</td>
           <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-700">${esc(r.phone)}</td>
           <td class="px-4 py-3 text-slate-600 min-w-[220px]">${esc(r.purpose)}</td>
-          <td class="px-4 py-3 text-center">${r.studylab ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">참관</span>' : '<span class="text-slate-300">-</span>'}</td>
+          <td class="px-4 py-3 text-center">${r.studylab ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">참관 신청</span>' : '<span class="text-xs text-slate-400">자유 관람</span>'}</td>
           <td class="px-4 py-3 text-center">
             <button onclick="removeRow(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -300,8 +300,8 @@
       const list = filtered();
       if (!list.length) return toast('내려받을 신청 내역이 없습니다.');
       const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const head = ['신청 일시', '성함', '구분', '직급', '소속', '연락처', '관람 목적', '스터디랩 참관'];
-      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.position || '', r.org || '', r.phone, r.purpose, r.studylab ? '신청' : ''].map(cell).join(','));
+      const head = ['신청 일시', '성함', '구분', '직급', '소속', '연락처', '관람 목적', '관람 방식'];
+      const body = list.map((r) => [fmt(r.created_at), r.name, r.role, r.position || '', r.org || '', r.phone, r.purpose, r.studylab ? '스터디랩 참관 신청' : '자유 관람'].map(cell).join(','));
       const csv = '﻿' + [head.map(cell).join(','), ...body].join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
