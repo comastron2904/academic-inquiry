@@ -28,6 +28,10 @@
     {
       "source": "/goal/:n",
       "destination": "/"
+    },
+    {
+      "source": "/survey",
+      "destination": "/"
     }
   ],
   "headers": [

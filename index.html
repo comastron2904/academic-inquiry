@@ -405,6 +405,21 @@
               <span>신청하기</span>
             </button>
           </div>
+
+          <!-- 만족도 조사 배너 (행사 당일 16:00부터 자동 표시) -->
+          <a href="/survey" onclick="event.preventDefault(); go('survey')"
+            class="survey-only hidden order-4 sm:order-none max-w-xl items-center gap-3 rounded-2xl px-4 py-3 bg-gradient-to-r from-amber-50 via-rose-50 to-white border border-amber-200 shadow-sm shadow-amber-500/10 hover:border-amber-300 transition group">
+            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="star" class="w-4 h-4"></i>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-sm font-extrabold text-slate-900">만족도 조사가 열렸어요</span>
+              <span class="block text-xs text-slate-600 mt-0.5">오늘 발표회는 어떠셨나요? 잠깐 시간 내어 의견을 들려주세요.</span>
+            </span>
+            <span class="ml-auto shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-xs font-bold transition">
+              참여하기 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </a>
         </div>
 
         <!-- 우측 5컬럼: 2x2 프로스티드 글래스 벤토 그리드 -->
@@ -1340,6 +1355,142 @@
     </div>
   </div>
 
+  <!-- 만족도 조사 떠 있는 버튼 (모든 화면, 16:00부터) -->
+  <button type="button" onclick="go('survey')" aria-label="만족도 조사 참여하기"
+    class="survey-only hidden fixed bottom-5 right-4 sm:right-6 z-40 items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-white text-sm font-extrabold shadow-xl shadow-rose-500/30 hover:scale-[1.03] transition cursor-pointer">
+    <i data-lucide="star" class="w-4 h-4"></i> 만족도 조사
+  </button>
+
+  <!-- ==================== 11. 만족도 조사 팝업 ==================== -->
+  <div id="survey-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-900/40 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="survey-title">
+    <div class="bg-white/95 backdrop-blur-xl rounded-3xl border border-amber-200/80 shadow-2xl shadow-rose-900/10 max-w-2xl w-full max-h-[94vh] flex flex-col overflow-hidden panel-animate">
+      <div class="bg-gradient-to-r from-amber-50 via-rose-50/80 to-white border-b border-amber-100 px-5 sm:px-6 py-3.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md">
+            <i data-lucide="star" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <span class="font-mono-tech text-[10px] font-bold tracking-widest text-rose-500 uppercase block">SURVEY</span>
+            <h3 id="survey-title" class="text-lg font-extrabold text-slate-900">발표회 만족도 조사</h3>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('survey-modal')" aria-label="닫기"
+          class="w-9 h-9 rounded-full bg-white hover:bg-amber-50 border border-amber-100 flex items-center justify-center text-slate-500 hover:text-rose-500 transition cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="survey-form" class="overflow-y-auto p-5 sm:p-6 space-y-5" onsubmit="submitSurvey(event)" novalidate>
+
+        <!-- 인적사항 -->
+        <section>
+          <p class="text-sm font-extrabold text-slate-900 mb-2 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
+
+          <div id="sv-summary" class="hidden rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[11px] font-bold text-blue-600 mb-0.5">신청 때 입력하신 정보를 불러왔어요</p>
+                <p id="sv-summary-text" class="text-sm font-bold text-slate-800 break-keep"></p>
+                <p id="sv-summary-phone" class="font-mono-tech text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <button type="button" onclick="showSurveyFields(true)" class="shrink-0 px-3 py-1.5 rounded-full bg-white border border-blue-200 text-xs font-bold text-slate-600 hover:text-blue-600 transition cursor-pointer">수정</button>
+            </div>
+          </div>
+
+          <div id="sv-fields" class="space-y-3">
+            <p id="sv-fields-hint" class="text-[11px] text-slate-500">관람 신청을 하지 않으셨거나 다른 기기에서 신청하셨다면 직접 입력해 주세요.</p>
+            <div>
+              <label for="sv-name" class="text-xs font-bold text-slate-700 block mb-1.5">성함 <span class="text-rose-500">*</span></label>
+              <input id="sv-name" type="text" maxlength="20" autocomplete="name" placeholder="성함을 입력하세요" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-700 block mb-1.5">구분 <span class="text-rose-500">*</span></span>
+              <div class="grid grid-cols-2 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="sv-role" value="학부모" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">학부모</span></label><label class="cursor-pointer"><input type="radio" name="sv-role" value="관내 교육공동체 일원" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교육공동체 일원</span></label></div>
+            </div>
+            <div id="sv-community" class="hidden space-y-3">
+              <div>
+                <span class="text-xs font-bold text-slate-700 block mb-1.5">직급 <span class="text-rose-500">*</span></span>
+                <div class="grid grid-cols-5 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="sv-position" value="교사" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교사</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="교감" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교감</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="교장" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">교장</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="장학사" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">장학사</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="기타" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">기타</span></label></div>
+                <input id="sv-position-etc" type="text" maxlength="20" placeholder="기타 직급을 입력하세요" aria-label="기타 직급" class="hidden mt-2 w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
+              </div>
+              <div>
+                <label for="sv-org" class="text-xs font-bold text-slate-700 block mb-1.5">소속 <span class="text-rose-500">*</span></label>
+                <input id="sv-org" type="text" maxlength="40" placeholder="예: ○○중학교, ○○교육지원청" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
+              </div>
+            </div>
+            <div>
+              <label for="sv-phone" class="text-xs font-bold text-slate-700 block mb-1.5">연락처 <span class="text-rose-500">*</span></label>
+              <input id="sv-phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="font-mono-tech w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
+            </div>
+          </div>
+        </section>
+
+        <!-- 만족도 -->
+        <section class="rounded-2xl border border-amber-100 bg-amber-50/40 px-4 py-2">
+          <div class="py-2.5">
+                <p class="text-[13px] font-bold text-slate-800 mb-1.5">발표회에 전반적으로 만족하셨나요? <span class="text-rose-500">*</span></p>
+                <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="발표회에 전반적으로 만족하셨나요?"><label class="cursor-pointer"><input type="radio" name="s-overall" value="1" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">1</span></label><label class="cursor-pointer"><input type="radio" name="s-overall" value="2" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">2</span></label><label class="cursor-pointer"><input type="radio" name="s-overall" value="3" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">3</span></label><label class="cursor-pointer"><input type="radio" name="s-overall" value="4" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">4</span></label><label class="cursor-pointer"><input type="radio" name="s-overall" value="5" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">5</span></label></div>
+                <div class="flex justify-between text-[10.5px] text-slate-400 mt-1 px-0.5"><span>매우 불만족</span><span>매우 만족</span></div>
+              </div>
+          <div class="border-t border-amber-100 my-1"></div>
+          <p class="text-[11px] font-bold text-amber-700 pt-2">항목별 만족도</p>
+          <div class="py-2.5">
+                <p class="text-[13px] font-bold text-slate-800 mb-1.5">프로그램 구성 <span class="text-rose-500">*</span></p>
+                <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="프로그램 구성"><label class="cursor-pointer"><input type="radio" name="s-program" value="1" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">1</span></label><label class="cursor-pointer"><input type="radio" name="s-program" value="2" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">2</span></label><label class="cursor-pointer"><input type="radio" name="s-program" value="3" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">3</span></label><label class="cursor-pointer"><input type="radio" name="s-program" value="4" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">4</span></label><label class="cursor-pointer"><input type="radio" name="s-program" value="5" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">5</span></label></div>
+                <div class="flex justify-between text-[10.5px] text-slate-400 mt-1 px-0.5"><span>매우 불만족</span><span>매우 만족</span></div>
+              </div><div class="py-2.5">
+                <p class="text-[13px] font-bold text-slate-800 mb-1.5">학생 발표 내용의 충실성 <span class="text-rose-500">*</span></p>
+                <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="학생 발표 내용의 충실성"><label class="cursor-pointer"><input type="radio" name="s-content" value="1" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">1</span></label><label class="cursor-pointer"><input type="radio" name="s-content" value="2" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">2</span></label><label class="cursor-pointer"><input type="radio" name="s-content" value="3" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">3</span></label><label class="cursor-pointer"><input type="radio" name="s-content" value="4" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">4</span></label><label class="cursor-pointer"><input type="radio" name="s-content" value="5" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">5</span></label></div>
+                <div class="flex justify-between text-[10.5px] text-slate-400 mt-1 px-0.5"><span>매우 불만족</span><span>매우 만족</span></div>
+              </div><div class="py-2.5">
+                <p class="text-[13px] font-bold text-slate-800 mb-1.5">행사 운영 및 안내 <span class="text-rose-500">*</span></p>
+                <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="행사 운영 및 안내"><label class="cursor-pointer"><input type="radio" name="s-operation" value="1" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">1</span></label><label class="cursor-pointer"><input type="radio" name="s-operation" value="2" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">2</span></label><label class="cursor-pointer"><input type="radio" name="s-operation" value="3" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">3</span></label><label class="cursor-pointer"><input type="radio" name="s-operation" value="4" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">4</span></label><label class="cursor-pointer"><input type="radio" name="s-operation" value="5" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">5</span></label></div>
+                <div class="flex justify-between text-[10.5px] text-slate-400 mt-1 px-0.5"><span>매우 불만족</span><span>매우 만족</span></div>
+              </div><div class="py-2.5">
+                <p class="text-[13px] font-bold text-slate-800 mb-1.5">장소 및 동선 <span class="text-rose-500">*</span></p>
+                <div class="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="장소 및 동선"><label class="cursor-pointer"><input type="radio" name="s-venue" value="1" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">1</span></label><label class="cursor-pointer"><input type="radio" name="s-venue" value="2" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">2</span></label><label class="cursor-pointer"><input type="radio" name="s-venue" value="3" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">3</span></label><label class="cursor-pointer"><input type="radio" name="s-venue" value="4" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">4</span></label><label class="cursor-pointer"><input type="radio" name="s-venue" value="5" class="sr-only peer" /><span class="flex items-center justify-center h-9 rounded-xl border border-amber-200 bg-white text-sm font-extrabold text-slate-500 peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-amber-400 peer-checked:to-rose-400 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-amber-200 transition">5</span></label></div>
+                <div class="flex justify-between text-[10.5px] text-slate-400 mt-1 px-0.5"><span>매우 불만족</span><span>매우 만족</span></div>
+              </div>
+        </section>
+
+        <!-- 의견 -->
+        <section class="space-y-3">
+          <div>
+            <label for="sv-best" class="text-xs font-bold text-slate-700 block mb-1.5">가장 인상 깊었던 부스나 발표</label>
+            <input id="sv-best" type="text" maxlength="300" placeholder="예: 체육관 ○○ 부스, 학교별 대표 발표 등" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
+          </div>
+          <div>
+            <label for="sv-good" class="text-xs font-bold text-slate-700 block mb-1.5">좋았던 점</label>
+            <textarea id="sv-good" rows="2" maxlength="1000" class="w-full px-4 py-2.5 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition resize-none"></textarea>
+          </div>
+          <div>
+            <label for="sv-improve" class="text-xs font-bold text-slate-700 block mb-1.5">개선이 필요한 점</label>
+            <textarea id="sv-improve" rows="2" maxlength="1000" class="w-full px-4 py-2.5 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition resize-none"></textarea>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-700 block mb-1.5">앞으로도 이런 발표회에 참여하고 싶으신가요? <span class="text-rose-500">*</span></span>
+            <div class="grid grid-cols-3 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="sv-revisit" value="예" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">예</span></label><label class="cursor-pointer"><input type="radio" name="sv-revisit" value="잘 모르겠음" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">잘 모르겠음</span></label><label class="cursor-pointer"><input type="radio" name="sv-revisit" value="아니오" class="sr-only peer" /><span class="block text-center px-2 py-2 rounded-xl border border-blue-200/80 bg-white text-xs sm:text-[13px] font-bold text-slate-600 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-200 transition">아니오</span></label></div>
+          </div>
+        </section>
+
+        <label class="flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="sv-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600 shrink-0" />
+          <span>응답 확인 및 행사 개선을 위해 위 인적사항과 응답 내용을 수집·이용하는 데 동의합니다. (행사 종료 후 지체 없이 파기) <span class="text-rose-500">*</span></span>
+        </label>
+
+        <p id="survey-error" class="hidden text-xs font-semibold text-rose-500"></p>
+
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="forgetVisitor()" class="text-[11px] text-slate-400 hover:text-rose-500 underline underline-offset-2 cursor-pointer">이 기기에 저장된 내 정보 지우기</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('survey-modal')" class="px-5 py-2.5 rounded-full bg-white border border-blue-100 hover:border-blue-300 text-slate-600 text-sm font-bold transition cursor-pointer">취소</button>
+            <button type="submit" id="survey-submit" class="px-6 py-2.5 rounded-full disabled:opacity-60 disabled:cursor-wait bg-gradient-to-r from-amber-400 to-rose-500 hover:opacity-95 text-white text-sm font-bold shadow-md shadow-rose-500/20 transition cursor-pointer">제출하기</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 하단 라이트 토스트 알림 -->
   <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
     <div class="bg-white/95 backdrop-blur-md text-slate-800 border border-blue-200 text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full shadow-xl shadow-blue-900/10 flex items-center gap-2">
@@ -1394,7 +1545,7 @@
     const USE_HASH = location.protocol === 'file:';
     const SITE_TITLE = '2026 학생주도 학술주제탐구 프로젝트';
     const VENUE_KEYS = ['gym', 'home', 'book', 'av'];
-    const POPUP_ROUTES = { 'apply': 'apply-modal', 'leaflet': 'leaflet-modal', 'floor-map': 'map-modal', 'goal': 'goal-modal' };
+    const POPUP_ROUTES = { 'apply': 'apply-modal', 'leaflet': 'leaflet-modal', 'floor-map': 'map-modal', 'goal': 'goal-modal', 'survey': 'survey-modal' };
     let currentRoute = null;
     let currentView = null;
     let baseRoute = '';          // 팝업 뒤에 깔린 화면의 주소
@@ -1449,6 +1600,15 @@
       }
       else if (head === 'apply') { popup = 'apply-modal'; title = '관람 신청 · ' + SITE_TITLE; }
       else if (head === 'leaflet') { popup = 'leaflet-modal'; title = '참가 안내 리플릿 · ' + SITE_TITLE; }
+      else if (head === 'survey') {
+        if (!surveyIsOpen()) {
+          // 열리기 전에는 홈으로 보내고 안내
+          history.replaceState({ inApp: true }, '', routeUrl(''));
+          setTimeout(() => showToast(SURVEY_NOT_YET_MSG), 300);
+          return render('');
+        }
+        popup = 'survey-modal'; title = '만족도 조사 · ' + SITE_TITLE;
+      }
       else if (head === 'floor-map') { view = 'info'; popup = 'map-modal'; title = '공간 배치도 · ' + SITE_TITLE; }
       else if (head === 'goal' && /^[1-4]$/.test(sub || '')) { view = 'info'; popup = 'goal-modal'; goal = Number(sub) - 1; title = '추진 목적 · ' + SITE_TITLE; }
       else {
@@ -1473,6 +1633,7 @@
       Object.values(POPUP_ROUTES).forEach((id) => { if (id !== popup) rawCloseModal(id); });
       if (popup === 'apply-modal' && document.getElementById('apply-modal').classList.contains('hidden')) openApplyModal();
       if (popup === 'leaflet-modal' || popup === 'map-modal') openModal(popup);
+      if (popup === 'survey-modal' && document.getElementById('survey-modal').classList.contains('hidden')) openSurveyModal();
       if (popup === 'goal-modal') openGoalModal(goal);
 
       document.title = title;
@@ -1785,25 +1946,206 @@
       btn.textContent = '신청하기';
 
       if (error) {
-        if (error.code === '23505') return showApplyError('이미 신청된 연락처입니다.');
+        if (error.code === '23505') {
+          saveVisitor({ name, role, position, org, phone });   // 이미 신청한 분도 만족도 조사 때 불러올 수 있게
+          return showApplyError('이미 신청된 연락처입니다.');
+        }
         console.error(error);
         // 원인 파악용 오류 코드 (예: PGRST204 = DB에 없는 칸, 42501 = 권한 없음)
         return showApplyError(`신청 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. (오류 코드: ${error.code || 'network'})`);
       }
 
+      saveVisitor({ name, role, position, org, phone });
       closeModal('apply-modal');
       showToast(`${name}님, 신청이 완료되었습니다.`);
     }
 
+
+    /* ============================================================
+     * 만족도 조사
+     *   - 열리는 시각: SURVEY_OPEN_AT (supabase/migration_03_surveys.sql의 시각과 같게 유지)
+     *   - 미리보기: 주소 뒤에 ?survey-preview 를 붙이면 시간 전에도 화면 확인 가능
+     *     (DB가 시간 전 제출은 막으므로 실제 저장은 16:00 이후에만 됨)
+     * ============================================================ */
+    const SURVEY_OPEN_AT = new Date('2026-12-21T16:00:00+09:00').getTime();
+    const SURVEY_NOT_YET_MSG = '만족도 조사는 12월 21일(월) 오후 4시부터 참여할 수 있어요.';
+    const VISITOR_KEY = 'ggcj_visitor_2026';
+    const VISITOR_EXPIRE_AT = new Date('2027-01-31T23:59:59+09:00').getTime();   // 이 날짜 이후엔 저장 정보 자동 삭제
+
+    (function rememberPreview() {
+      try {
+        if (new URLSearchParams(location.search).has('survey-preview')) sessionStorage.setItem('surveyPreview', '1');
+      } catch (e) {}
+    })();
+
+    function surveyIsOpen() {
+      let preview = false;
+      try { preview = sessionStorage.getItem('surveyPreview') === '1'; } catch (e) {}
+      return Date.now() >= SURVEY_OPEN_AT || preview;
+    }
+
+    function updateSurveyButtons() {
+      const on = surveyIsOpen();
+      document.querySelectorAll('.survey-only').forEach((el) => {
+        el.classList.toggle('hidden', !on);
+        el.classList.toggle('flex', on);
+      });
+    }
+    setInterval(updateSurveyButtons, 30000);   // 페이지를 열어둔 채 16:00이 되어도 버튼이 나타나도록
+
+    /* ---------- 이 기기에 인적사항 저장 / 불러오기 (localStorage) ---------- */
+    function saveVisitor(v) {
+      const community = v.role === '관내 교육공동체 일원';
+      const data = {
+        name: v.name, role: v.role, phone: v.phone,
+        position: community ? (v.position || '') : '',
+        org: community ? (v.org || '') : '',
+        savedAt: Date.now()
+      };
+      try { localStorage.setItem(VISITOR_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    function loadVisitor() {
+      try {
+        if (Date.now() > VISITOR_EXPIRE_AT) { localStorage.removeItem(VISITOR_KEY); return null; }
+        const v = JSON.parse(localStorage.getItem(VISITOR_KEY) || 'null');
+        return v && v.name && v.role && v.phone ? v : null;
+      } catch (e) { return null; }
+    }
+
+    function forgetVisitor() {
+      try { localStorage.removeItem(VISITOR_KEY); } catch (e) {}
+      ['sv-name', 'sv-org', 'sv-phone', 'sv-position-etc'].forEach((id) => { document.getElementById(id).value = ''; });
+      document.querySelectorAll('input[name="sv-role"], input[name="sv-position"]').forEach((r) => { r.checked = false; });
+      svToggleCommunity();
+      showSurveyFields(true);
+      document.getElementById('sv-fields-hint').classList.remove('hidden');
+      showToast('이 기기에 저장된 정보를 지웠어요.');
+    }
+
+    /* ---------- 화면 ---------- */
+    function svToggleCommunity() {
+      const on = getRadio('sv-role') === '관내 교육공동체 일원';
+      document.getElementById('sv-community').classList.toggle('hidden', !on);
+      const etc = document.getElementById('sv-position-etc');
+      etc.classList.toggle('hidden', !(on && getRadio('sv-position') === '기타'));
+    }
+    document.querySelectorAll('input[name="sv-role"], input[name="sv-position"]').forEach((r) => r.addEventListener('change', svToggleCommunity));
+
+    function showSurveyFields(show) {
+      document.getElementById('sv-fields').classList.toggle('hidden', !show);
+      document.getElementById('sv-summary').classList.toggle('hidden', show);
+    }
+
+    function setRadio(name, value) {
+      const el = [...document.querySelectorAll(`input[name="${name}"]`)].find((r) => r.value === value);
+      if (el) el.checked = true;
+      return !!el;
+    }
+
+    function openSurveyModal() {
+      document.getElementById('survey-form').reset();
+      showSurveyError('');
+      const v = loadVisitor();
+      if (v) {
+        document.getElementById('sv-name').value = v.name;
+        document.getElementById('sv-phone').value = v.phone;
+        setRadio('sv-role', v.role);
+        if (v.role === '관내 교육공동체 일원') {
+          if (!setRadio('sv-position', v.position) && v.position) {
+            setRadio('sv-position', '기타');
+            document.getElementById('sv-position-etc').value = v.position;
+          }
+          document.getElementById('sv-org').value = v.org || '';
+        }
+        const extra = v.role === '관내 교육공동체 일원' ? [v.position, v.org].filter(Boolean).join(' · ') : '';
+        document.getElementById('sv-summary-text').textContent = [v.name, v.role === '관내 교육공동체 일원' ? '교육공동체 일원' : v.role, extra].filter(Boolean).join(' · ');
+        document.getElementById('sv-summary-phone').textContent = v.phone;
+        document.getElementById('sv-fields-hint').classList.add('hidden');
+        showSurveyFields(false);
+      } else {
+        document.getElementById('sv-fields-hint').classList.remove('hidden');
+        showSurveyFields(true);
+      }
+      svToggleCommunity();
+      openModal('survey-modal');
+    }
+
+    function showSurveyError(msg) {
+      const el = document.getElementById('survey-error');
+      el.textContent = msg;
+      el.classList.toggle('hidden', !msg);
+      if (msg) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    async function submitSurvey(e) {
+      e.preventDefault();
+      const val = (id) => document.getElementById(id).value.trim();
+      const name = val('sv-name');
+      const role = getRadio('sv-role');
+      const community = role === '관내 교육공동체 일원';
+      const posPick = getRadio('sv-position');
+      const position = posPick === '기타' ? val('sv-position-etc') : posPick;
+      const org = val('sv-org');
+      const phone = val('sv-phone');
+      const overall = Number(getRadio('s-overall'));
+      const scores = {
+        program: Number(getRadio('s-program')),
+        content: Number(getRadio('s-content')),
+        operation: Number(getRadio('s-operation')),
+        venue: Number(getRadio('s-venue'))
+      };
+      const revisit = getRadio('sv-revisit');
+      const needInfo = (msg) => { showSurveyFields(true); return showSurveyError(msg); };
+
+      if (!name) return needInfo('성함을 입력해 주세요.');
+      if (!role) return needInfo('구분을 선택해 주세요.');
+      if (community && !posPick) return needInfo('직급을 선택해 주세요.');
+      if (community && !position) return needInfo('기타 직급을 입력해 주세요.');
+      if (community && !org) return needInfo('소속을 입력해 주세요.');
+      if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) return needInfo('연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)');
+      if (!overall) return showSurveyError('전반적 만족도를 선택해 주세요.');
+      if (Object.values(scores).some((n) => !n)) return showSurveyError('항목별 만족도를 모두 선택해 주세요.');
+      if (!revisit) return showSurveyError('다음 참여 의향을 선택해 주세요.');
+      if (!document.getElementById('sv-consent').checked) return showSurveyError('개인정보 수집·이용에 동의해 주세요.');
+      if (!sb) return showSurveyError('서버가 아직 연결되지 않았습니다. 운영자에게 문의해 주세요.');
+
+      const btn = document.getElementById('survey-submit');
+      btn.disabled = true; btn.textContent = '제출 중…';
+      const { error } = await sb.from('surveys').insert({
+        name, role,
+        position: community ? position : null,
+        org: community ? org : null,
+        phone, overall, scores,
+        best: val('sv-best') || null,
+        good: val('sv-good') || null,
+        improve: val('sv-improve') || null,
+        revisit,
+        consent: true
+      });
+      btn.disabled = false; btn.textContent = '제출하기';
+
+      if (error) {
+        console.error(error);
+        if (error.code === '23505') return showSurveyError('이미 이 연락처로 만족도 조사에 참여하셨어요. 감사합니다!');
+        if (error.code === '42501') return showSurveyError(SURVEY_NOT_YET_MSG + ' (오류 코드: 42501)');
+        return showSurveyError(`제출 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. (오류 코드: ${error.code || 'network'})`);
+      }
+
+      saveVisitor({ name, role, position, org, phone });
+      closeModal('survey-modal');
+      showToast(`${name}님, 소중한 의견 감사합니다!`);
+    }
+
     // 바깥 영역 클릭 / ESC 로 닫기
-    ['apply-modal', 'map-modal', 'leaflet-modal'].forEach((id) => {
+    ['apply-modal', 'map-modal', 'leaflet-modal', 'survey-modal'].forEach((id) => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) closeModal(id);
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      ['apply-modal', 'map-modal', 'leaflet-modal'].forEach((id) => {
+      ['apply-modal', 'map-modal', 'leaflet-modal', 'survey-modal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModal(id);
       });
     });
@@ -1943,6 +2285,7 @@
     showGoal(0);
     selectFilter('all');
     // 404 페이지나 다른 경로로 넘어온 경우(?route=apply, #/apply)도 원래 주소로 복원
+    updateSurveyButtons();
     (function restoreRoute() {
       const q = new URLSearchParams(location.search).get('route');
       const h = location.hash.startsWith('#/') ? location.hash.slice(2) : '';
@@ -1957,7 +2300,7 @@
       //   /booth/gym  → [홈] → 체육관 부스
       const route = readRoute();
       const head = route.split('/')[0];
-      const KNOWN = ['info', 'booth', 'apply', 'leaflet', 'floor-map', 'goal'];
+      const KNOWN = ['info', 'booth', 'apply', 'leaflet', 'floor-map', 'goal', 'survey'];
       if (!route || !KNOWN.includes(head)) return;
       const chain = [''];
       if (head === 'floor-map' || head === 'goal') chain.push('info');

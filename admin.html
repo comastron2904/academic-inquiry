@@ -22,6 +22,8 @@
     .bg-glow { position: fixed; inset: 0; z-index: -1; pointer-events: none;
       background: radial-gradient(circle at 10% 0%, rgba(6,182,212,.18), transparent 45%),
                   radial-gradient(circle at 90% 30%, rgba(37,99,235,.14), transparent 45%); }
+    .pane-tab { color: #475569; }
+    .pane-tab.on { background: linear-gradient(90deg, #2563EB, #06B6D4); color: #fff; }
     .chip-on { background: linear-gradient(90deg, #2563EB, #06B6D4); color: #fff; border-color: transparent; }
   </style>
 </head>
@@ -78,6 +80,13 @@
 
     <!-- 관리 화면 -->
     <div id="view-admin" class="hidden space-y-6">
+      <!-- 탭 -->
+      <div class="inline-flex p-1 rounded-full bg-white border border-blue-100 shadow-sm">
+        <button id="tab-apply" onclick="setPane('apply')" class="pane-tab px-5 py-2 rounded-full text-sm font-bold transition">관람 신청</button>
+        <button id="tab-survey" onclick="setPane('survey')" class="pane-tab px-5 py-2 rounded-full text-sm font-bold transition">만족도 조사</button>
+      </div>
+
+      <div id="pane-apply" class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 block mb-1">APPLICANTS</span>
@@ -129,7 +138,57 @@
         </div>
         <p id="empty" class="hidden p-10 text-center text-sm text-slate-500">신청 내역이 없습니다.</p>
       </div>
-      <p class="text-[11px] text-slate-400">※ 개인정보가 포함된 화면입니다. 사용 후 반드시 로그아웃하고, 행사 종료 후에는 신청 데이터를 파기해 주세요.</p>
+      </div>
+
+      <!-- 만족도 조사 패널 -->
+      <div id="pane-survey" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="font-mono-tech text-[11px] font-bold tracking-widest text-rose-500 block mb-1">SURVEY</span>
+            <h1 class="text-2xl font-extrabold tracking-tight">만족도 조사 결과</h1>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="loadSurveys()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-300 text-xs sm:text-sm font-bold text-slate-700 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> 새로고침
+            </button>
+            <button onclick="downloadSurveyCsv()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition">
+              <i data-lucide="download" class="w-4 h-4"></i> 엑셀(CSV) 다운로드
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="sv-stats"></div>
+        <div class="card rounded-3xl p-5">
+          <p class="text-sm font-extrabold text-slate-800 mb-3">항목별 평균 (5점 만점)</p>
+          <div id="sv-bars" class="space-y-2.5"></div>
+        </div>
+        <div class="card rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-gradient-to-b from-amber-50 to-rose-50/60 text-slate-700">
+                <tr class="text-left">
+                  <th class="px-4 py-3 font-bold whitespace-nowrap w-12 text-center">No</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap">응답 일시</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap">성함</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap">구분</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap">직급 · 소속</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap text-center">전반</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap text-center">구성</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap text-center">발표</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap text-center">운영</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap text-center">장소</th>
+                  <th class="px-4 py-3 font-bold whitespace-nowrap text-center">재참여</th>
+                  <th class="px-4 py-3 font-bold">인상 깊었던 부스 / 좋았던 점 / 개선할 점</th>
+                  <th class="px-4 py-3 font-bold w-16 text-center">삭제</th>
+                </tr>
+              </thead>
+              <tbody id="sv-rows" class="divide-y divide-amber-50"></tbody>
+            </table>
+          </div>
+          <p id="sv-empty" class="hidden p-10 text-center text-sm text-slate-500">아직 응답이 없습니다. (행사 당일 16:00부터 응답을 받습니다)</p>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400">※ 개인정보가 포함된 화면입니다. 사용 후 반드시 로그아웃하고, 행사 종료 후에는 신청·응답 데이터를 파기해 주세요.</p>
     </div>
 
     <!-- 권한 없음 -->
@@ -212,6 +271,7 @@
       const { data: ok, error } = await sb.rpc('is_admin');
       if (error || !ok) return show('denied');
       show('admin');
+      setPane('apply');
       loadRows();
     }
 
@@ -306,6 +366,107 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       a.download = `관람신청자_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    /* ---------- 탭 ---------- */
+    let pane = 'apply';
+    let surveys = [];
+    function setPane(p) {
+      pane = p;
+      $('pane-apply').classList.toggle('hidden', p !== 'apply');
+      $('pane-survey').classList.toggle('hidden', p !== 'survey');
+      $('tab-apply').classList.toggle('on', p === 'apply');
+      $('tab-survey').classList.toggle('on', p === 'survey');
+      if (p === 'survey') loadSurveys();
+    }
+
+    /* ---------- 만족도 조사 ---------- */
+    const SCORE_KEYS = [['overall', '전반적 만족도'], ['program', '프로그램 구성'], ['content', '학생 발표 내용의 충실성'], ['operation', '행사 운영 및 안내'], ['venue', '장소 및 동선']];
+    const scoreOf = (r, k) => (k === 'overall' ? r.overall : Number((r.scores || {})[k]) || null);
+
+    async function loadSurveys() {
+      const { data, error } = await sb.from('surveys')
+        .select('id, created_at, name, role, position, org, phone, overall, scores, best, good, improve, revisit')
+        .order('created_at', { ascending: false })
+        .range(0, 9999);
+      if (error) { console.error(error); return toast('만족도 조사를 불러오지 못했습니다. (migration_03_surveys.sql 실행 여부 확인)'); }
+      surveys = data || [];
+      renderSurveys();
+    }
+
+    function avg(k) {
+      const v = surveys.map((r) => scoreOf(r, k)).filter((n) => n);
+      return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+    }
+
+    function renderSurveys() {
+      const n = surveys.length;
+      const revisitYes = surveys.filter((r) => r.revisit === '예').length;
+      const stat = (label, val, cls) => `
+        <div class="card rounded-2xl p-4">
+          <p class="text-xs font-bold text-slate-500">${label}</p>
+          <p class="mt-1 text-2xl font-extrabold ${cls}">${val}</p>
+        </div>`;
+      $('sv-stats').innerHTML =
+        stat('응답 수', `${n}<span class="text-sm font-bold text-slate-400 ml-1">명</span>`, 'text-slate-900') +
+        stat('전반적 만족도', n ? `${avg('overall').toFixed(2)}<span class="text-sm font-bold text-slate-400 ml-1">/ 5</span>` : '-', 'text-rose-500') +
+        stat('만족 비율 (4·5점)', n ? `${Math.round(surveys.filter((r) => r.overall >= 4).length / n * 100)}<span class="text-sm font-bold text-slate-400 ml-1">%</span>` : '-', 'text-amber-500') +
+        stat('재참여 의향 \'예\'', n ? `${Math.round(revisitYes / n * 100)}<span class="text-sm font-bold text-slate-400 ml-1">%</span>` : '-', 'text-blue-600');
+
+      $('sv-bars').innerHTML = SCORE_KEYS.map(([k, label]) => {
+        const a = avg(k);
+        return `
+          <div class="flex items-center gap-3 text-sm">
+            <span class="w-44 shrink-0 font-semibold text-slate-700">${label}</span>
+            <span class="flex-1 h-2.5 rounded-full bg-amber-50 overflow-hidden"><span class="block h-full rounded-full bg-gradient-to-r from-amber-400 to-rose-400" style="width:${a / 5 * 100}%"></span></span>
+            <span class="w-10 text-right font-mono-tech font-bold text-slate-700">${n ? a.toFixed(2) : '-'}</span>
+          </div>`;
+      }).join('');
+
+      const cell = (v) => `<td class="px-4 py-3 text-center font-mono-tech font-bold text-slate-700">${v || '-'}</td>`;
+      const txt = (label, v) => v ? `<p><span class="text-[11px] font-bold text-slate-400 mr-1">${label}</span>${esc(v)}</p>` : '';
+      $('sv-rows').innerHTML = surveys.map((r, i) => `
+        <tr class="hover:bg-amber-50/40 align-top">
+          <td class="px-4 py-3 text-center font-mono-tech text-xs text-slate-400">${n - i}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono-tech text-xs text-slate-500">${fmt(r.created_at)}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-900">${esc(r.name)}<span class="block font-mono-tech text-[11px] font-medium text-slate-400">${esc(r.phone)}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${ROLE_COLORS[r.role] || ''}">${esc(r.role)}</span></td>
+          <td class="px-4 py-3 whitespace-nowrap text-slate-600">${esc([r.position, r.org].filter(Boolean).join(' · ') || '-')}</td>
+          ${cell(r.overall)}${cell(scoreOf(r, 'program'))}${cell(scoreOf(r, 'content'))}${cell(scoreOf(r, 'operation'))}${cell(scoreOf(r, 'venue'))}
+          <td class="px-4 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc(r.revisit)}</td>
+          <td class="px-4 py-3 text-slate-600 min-w-[260px] space-y-1">${txt('부스', r.best)}${txt('좋은 점', r.good)}${txt('개선', r.improve)}${!r.best && !r.good && !r.improve ? '<span class="text-slate-300">-</span>' : ''}</td>
+          <td class="px-4 py-3 text-center">
+            <button onclick="removeSurvey(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>`).join('');
+      $('sv-empty').classList.toggle('hidden', n > 0);
+      lucide.createIcons();
+    }
+
+    async function removeSurvey(id) {
+      const t = surveys.find((r) => r.id === id);
+      if (!t || !confirm(`${t.name}님의 응답을 삭제할까요?`)) return;
+      const { error } = await sb.from('surveys').delete().eq('id', id);
+      if (error) return toast('삭제하지 못했습니다.');
+      surveys = surveys.filter((r) => r.id !== id);
+      renderSurveys();
+      toast('삭제했습니다.');
+    }
+
+    function downloadSurveyCsv() {
+      if (!surveys.length) return toast('내려받을 응답이 없습니다.');
+      const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const head = ['응답 일시', '성함', '구분', '직급', '소속', '연락처', '전반적 만족도', '프로그램 구성', '학생 발표 내용', '행사 운영 및 안내', '장소 및 동선', '재참여 의향', '인상 깊었던 부스·발표', '좋았던 점', '개선할 점'];
+      const body = surveys.map((r) => [fmt(r.created_at), r.name, r.role, r.position || '', r.org || '', r.phone, r.overall,
+        scoreOf(r, 'program'), scoreOf(r, 'content'), scoreOf(r, 'operation'), scoreOf(r, 'venue'), r.revisit, r.best || '', r.good || '', r.improve || ''].map(c).join(','));
+      const csv = '﻿' + [head.map(c).join(','), ...body].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = `만족도조사_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
     }

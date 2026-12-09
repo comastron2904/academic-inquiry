@@ -11,6 +11,7 @@
 | `config.js` | Supabase 주소와 anon key 입력 |
 | `supabase/schema.sql` | DB 테이블과 보안 규칙 (처음 한 번만 실행) |
 | `supabase/migration_01_add_position.sql` | 직급 칸 추가 (schema.sql을 이미 실행한 경우에만) |
+| `supabase/migration_03_surveys.sql` | 만족도 조사 테이블 추가 (schema.sql을 이미 실행한 경우에만) |
 | `supabase/fix_all.sql` | 신청이 안 될 때 한 번에 맞추기 (여러 번 실행해도 안전) |
 | `supabase/migration_02_add_studylab.sql` | 스터디랩 참관 여부 칸 추가 (schema.sql을 이미 실행한 경우에만) |
 | `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
@@ -61,6 +62,7 @@ window.APP_CONFIG = {
 | `/leaflet` | 참가 안내 리플릿 팝업 |
 | `/floor-map` | 공간 배치도 확대 팝업 |
 | `/goal/1` ~ `/goal/4` | 추진 목적 상세 팝업 |
+| `/survey` | 만족도 조사 팝업 (행사 당일 16:00 이후에만 열림) |
 | `/admin` | 운영자 신청자 목록 |
 
 없는 주소로 들어오면 홈으로 이동합니다. 주소를 추가하려면 `vercel.json`의 `rewrites`와 `index.html`의 `render()`를 함께 수정하세요.
@@ -92,3 +94,12 @@ delete from public.applicants;
 | `PGRST205`, `42P01` | 테이블이 없음 | `supabase/fix_all.sql` 실행 |
 | `23514` | 입력값이 DB 규칙과 다름 | `supabase/fix_all.sql` 실행 |
 | `network` | 주소 오타 또는 Supabase 프로젝트 일시정지 | `config.js` 주소 확인, 대시보드에서 프로젝트 Restore |
+
+## 만족도 조사
+- **열리는 시각:** 2026-12-21(월) 16:00. 이 시각이 되면 상단 배너와 화면 오른쪽 아래 버튼이 자동으로 나타납니다. 페이지를 열어둔 상태여도 30초 안에 나타납니다.
+- **제출 제한:** 16:00 이전 제출은 DB(Supabase)에서도 막습니다. 시각을 바꾸려면 아래 두 곳을 함께 수정하세요.
+  - `index.html`의 `SURVEY_OPEN_AT`
+  - `supabase/migration_03_surveys.sql`의 `'2026-12-21 16:00:00+09'` (수정 후 다시 실행)
+- **인적사항 자동 입력:** 관람 신청을 한 기기에는 성함·구분·직급·소속·연락처가 저장되어 만족도 조사에 자동으로 채워집니다. 저장 정보는 2027-01-31 이후 자동 삭제되고, 조사 화면의 "이 기기에 저장된 내 정보 지우기"로 바로 지울 수도 있습니다.
+- **미리보기:** 주소 끝에 `?survey-preview`를 붙이면 16:00 전에도 화면을 볼 수 있습니다. 예: `https://example.vercel.app/?survey-preview`. 실제 제출은 16:00 이후에만 됩니다.
+- **결과 확인:** `/admin` → "만족도 조사" 탭에서 평균 점수, 만족 비율, 응답 목록, CSV를 볼 수 있습니다.
