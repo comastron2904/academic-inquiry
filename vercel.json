@@ -1,0 +1,52 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/info",
+      "destination": "/"
+    },
+    {
+      "source": "/booth",
+      "destination": "/"
+    },
+    {
+      "source": "/booth/:venue",
+      "destination": "/"
+    },
+    {
+      "source": "/apply",
+      "destination": "/"
+    },
+    {
+      "source": "/leaflet",
+      "destination": "/"
+    },
+    {
+      "source": "/floor-map",
+      "destination": "/"
+    },
+    {
+      "source": "/goal/:n",
+      "destination": "/"
+    },
+    {
+      "source": "/survey",
+      "destination": "/"
+    },
+    {
+      "source": "/survey/:type",
+      "destination": "/"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}
