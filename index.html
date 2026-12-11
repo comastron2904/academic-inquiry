@@ -2006,7 +2006,8 @@
      *       → 그 시각 전에는 버튼이 숨겨지고 /survey 로 들어와도 홈으로 안내
      *   - 미리보기: 주소 뒤에 ?survey-preview → 공개 시각 전에도 화면 확인 가능
      * ============================================================ */
-    const SURVEY_OPEN_AT = null;
+    const SURVEY_ENABLED = false;   // false: 만족도 조사 숨김 (버튼 X, /survey 접속 시 홈으로) · true: 공개
+    const SURVEY_OPEN_AT = null;    // SURVEY_ENABLED 가 true 일 때만 적용 — null 이면 바로 공개
     const SURVEY_NOT_YET_MSG = '만족도 조사는 아직 열리지 않았어요.';
     const VISITOR_KEY = 'ggcj_visitor_2026';
     const VISITOR_EXPIRE_AT = new Date('2027-01-31T23:59:59+09:00').getTime();   // 이 날짜 이후엔 저장 정보 자동 삭제
@@ -2018,10 +2019,12 @@
     })();
 
     function surveyIsOpen() {
-      if (!SURVEY_OPEN_AT) return true;
       let preview = false;
       try { preview = sessionStorage.getItem('surveyPreview') === '1'; } catch (e) {}
-      return Date.now() >= new Date(SURVEY_OPEN_AT).getTime() || preview;
+      if (preview) return true;                       // ?survey-preview 로 들어오면 숨김 중에도 확인 가능
+      if (!SURVEY_ENABLED) return false;
+      if (!SURVEY_OPEN_AT) return true;
+      return Date.now() >= new Date(SURVEY_OPEN_AT).getTime();
     }
 
     function updateSurveyButtons() {
