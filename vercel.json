@@ -32,6 +32,10 @@
     {
       "source": "/survey",
       "destination": "/"
+    },
+    {
+      "source": "/survey/:type",
+      "destination": "/"
     }
   ],
   "headers": [
