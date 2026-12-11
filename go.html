@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#6366f1">
+    <title>이동 중 · 경기창조고</title>
+    <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2">
+    <!-- 바로가기 메뉴에서 바깥 사이트(도서관 등)로 갈 때 새 탭에 잠깐 보여 주는 로딩 화면.
+         첫 접속 로딩 화면과 똑같은 디자인을 쓰고, 잠시 뒤 그 사이트로 넘어갑니다.
+         아무 주소로나 보내는 데 악용되지 않도록 아래 ALLOWED_HOSTS에 있는 사이트로만 이동합니다.
+         바로가기에 새 바깥 사이트를 추가하면 그 주소의 호스트도 여기에 추가해 주세요. -->
+    <script src="./js/boot/theme-init.js?v=1.1.0"></script>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/01-base.css?v=1.1.6">
+    <style>html, body { height: 100%; overflow: hidden; } #goBar { width: 6%; }</style>
+</head>
+<body>
+    <div id="splashScreen" class="sp-go">
+        <div class="sp-stage">
+            <span class="sp-ring"></span><span class="sp-ring r2"></span>
+            <div class="splash-logo sp-logo">
+                <i class="go-ic fa-solid fa-compass" id="goIc" aria-hidden="true"></i>
+            </div>
+        </div>
+        <div class="splash-title" id="goTitle">경기창조고</div>
+        <div class="splash-subtitle">바로가기 · 바깥 사이트로 이동해요</div>
+        <div class="sp-progress"><div class="sp-bar"><i id="goBar"></i></div><div class="sp-status" id="goStatus">이동 준비 중…</div></div>
+    </div>
+    <!-- 계절 배경(벚꽃·눈 등)만 함께 씀. 진행 바 부분은 spBar가 없어서 자동으로 건너뜀 -->
+    <script src="./js/boot/splash-progress.js?v=1.1.2"></script>
+    <script>
+        (function () {
+            var ALLOWED_HOSTS = ['read365.edunet.net', 'ggcj.dkyobobook.co.kr'];
+            var SHOW_MS = 1100;
+            var q = new URLSearchParams(location.search);
+            var to = null;
+            try {
+                var u = new URL(q.get('u') || '');
+                if ((u.protocol === 'https:' || u.protocol === 'http:') && ALLOWED_HOSTS.indexOf(u.hostname) >= 0) to = u.href;
+            } catch (e) {}
+            var name = (q.get('n') || '').slice(0, 40);
+            var title = document.getElementById('goTitle'), status = document.getElementById('goStatus'), bar = document.getElementById('goBar');
+            if (!to) {
+                title.textContent = '이동할 수 없는 주소예요';
+                status.textContent = '이 창을 닫고 다시 시도해 주세요';
+                return;
+            }
+            if (name) { title.textContent = name; document.title = name + ' · 이동 중'; }
+            // 누른 항목의 아이콘·색 (형식이 맞는 값만 씀)
+            var ic = q.get('i') || '';
+            if (/^fa-[a-z0-9-]{1,40}$/.test(ic)) document.getElementById('goIc').className = 'go-ic fa-solid ' + ic;
+            var colorOk = function (c) { return /^(#[0-9a-fA-F]{3,8}|rgba?\([0-9., ]{5,40}\))$/.test(c || ''); };
+            var box = document.getElementById('splashScreen');
+            if (colorOk(q.get('c1'))) box.style.setProperty('--go-c1', q.get('c1'));
+            if (colorOk(q.get('c2'))) box.style.setProperty('--go-c2', q.get('c2'));
+            status.textContent = (name || '사이트') + ' 여는 중…';
+            bar.style.transition = 'width ' + ((SHOW_MS - 200) / 1000) + 's cubic-bezier(.25,.6,.3,1)';
+            requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.width = '100%'; }); });
+            setTimeout(function () {
+                document.getElementById('splashScreen').classList.add('ready');
+                status.classList.add('swap');
+                status.textContent = '준비 완료!';
+            }, SHOW_MS - 300);
+            // replace: 뒤로 가기를 눌렀을 때 이 로딩 화면으로 다시 돌아오지 않도록
+            setTimeout(function () { location.replace(to); }, SHOW_MS);
+        })();
+    </script>
+</body>
+</html>
