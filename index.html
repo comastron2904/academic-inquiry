@@ -411,11 +411,12 @@
 
             <button
               type="button"
+              id="hero-apply-btn"
               onclick="go('apply')"
               class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/20 transition-all cursor-pointer"
             >
               <i data-lucide="user-plus" class="w-4 h-4"></i>
-              <span>신청하기</span>
+              <span id="hero-apply-label">신청하기</span>
             </button>
           </div>
 
@@ -1112,6 +1113,13 @@
       <div class="overflow-y-auto">
         <div class="grid grid-cols-1 lg:grid-cols-12">
           <!-- 좌측: 신청서 -->
+          <!-- 신청 마감 안내 (APPLY_CLOSE_AT 이후) -->
+          <div id="apply-closed" class="hidden lg:col-span-5 p-6 sm:p-8 lg:border-r border-blue-100 flex-col items-center justify-center text-center">
+            <span class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mb-3"><i data-lucide="calendar-x" class="w-6 h-6"></i></span>
+            <p class="text-lg font-extrabold text-slate-900">관람 신청이 마감되었습니다</p>
+            <p class="text-sm text-slate-500 mt-1.5">신청 기간: ~ 2026. 12. 16(수) 09:00</p>
+            <p class="text-xs text-slate-400 mt-3 leading-relaxed">신청해 주신 모든 분께 감사드립니다.<br>오른쪽에서 운영 일정을 확인하실 수 있어요.</p>
+          </div>
           <form id="apply-form" class="lg:col-span-5 p-5 sm:p-6 space-y-3.5 lg:border-r border-blue-100" onsubmit="submitApply(event)" novalidate>
             <div>
               <label for="apply-name" class="text-xs font-bold text-slate-700 block mb-1.5">성함 <span class="text-rose-500">*</span></label>
@@ -1926,13 +1934,38 @@
       if (getRadio('apply-position') === '기타') document.getElementById('apply-position-etc').focus();
     }));
 
+    /* ---------- 신청 마감 ----------
+     * APPLY_CLOSE_AT 이후에는 신청 버튼이 '신청 마감'으로 바뀌고, 신청 팝업에는 마감 안내가 뜸.
+     * DB(applicants 제출 정책)에도 같은 시각이 들어 있어야 완전히 막힘. 마감을 바꾸면 두 곳을 함께 수정.
+     */
+    const APPLY_CLOSE_AT = new Date('2026-12-16T09:00:00+09:00').getTime();
+    const applyClosed = () => Date.now() >= APPLY_CLOSE_AT;
+
+    function updateApplyState() {
+      const closed = applyClosed();
+      const label = document.getElementById('hero-apply-label');
+      const btn = document.getElementById('hero-apply-btn');
+      if (label) label.textContent = closed ? '신청 마감' : '신청하기';
+      if (btn) {
+        btn.classList.toggle('bg-slate-900', !closed);
+        btn.classList.toggle('hover:bg-blue-600', !closed);
+        btn.classList.toggle('bg-slate-400', closed);
+      }
+      document.getElementById('apply-closed').classList.toggle('hidden', !closed);
+      document.getElementById('apply-closed').classList.toggle('flex', closed);
+      document.getElementById('apply-form').classList.toggle('hidden', closed);
+      document.getElementById('apply-title').textContent = closed ? '관람 신청 (마감)' : '관람 신청';
+    }
+    setInterval(updateApplyState, 20000);   // 페이지를 열어둔 채 마감 시각이 지나도 바로 반영
+
     function openApplyModal() {
+      updateApplyState();
       document.getElementById('apply-form').reset();
       toggleOrgField();
       showApplyError('');
       fillApplyTables();
       openModal('apply-modal');
-      setTimeout(() => document.getElementById('apply-name').focus(), 50);
+      if (!applyClosed()) setTimeout(() => document.getElementById('apply-name').focus(), 50);
     }
 
     function showApplyError(msg) {
@@ -1943,6 +1976,7 @@
 
     async function submitApply(e) {
       e.preventDefault();
+      if (applyClosed()) { updateApplyState(); return; }
       const name = document.getElementById('apply-name').value.trim();
       const role = getRadio('apply-role');
       const org = document.getElementById('apply-org').value.trim();
@@ -1983,6 +2017,7 @@
       btn.textContent = '신청하기';
 
       if (error) {
+        if (error.code === '42501') { updateApplyState(); return showApplyError('관람 신청이 마감되었습니다. (12월 16일 09:00 마감)'); }
         if (error.code === '23505') {
           saveVisitor({ name, role, position, org, phone, studylab: studylab === 'yes' });   // 이미 신청한 분도 만족도 조사 때 불러올 수 있게
           return showApplyError('이미 신청된 연락처입니다.');
@@ -2494,6 +2529,7 @@
     selectFilter('all');
     // 404 페이지나 다른 경로로 넘어온 경우(?route=apply, #/apply)도 원래 주소로 복원
     updateSurveyButtons();
+    updateApplyState();
     (function restoreRoute() {
       const q = new URLSearchParams(location.search).get('route');
       const h = location.hash.startsWith('#/') ? location.hash.slice(2) : '';
