@@ -266,7 +266,6 @@
     .apply-mini ul > li + li { margin-top: 1px !important; }
     /* ===== 모바일(640px 미만): 홈 / 행사 안내 / 프로젝트 부스를 별도 화면으로 ===== */
     @media (max-width: 639px) {
-      body[data-mview="home"] main { display: none; }
       body:not([data-mview="home"]) header.hero-aurora-surface { display: none; }
       body[data-mview="home"] footer { margin-top: 1.5rem; }
     }
@@ -299,6 +298,15 @@
     .sv-item.sv-missing { box-shadow:0 0 0 2px #FDA4AF; border-radius:1rem; background:#FFF1F2; }
     .mtabs { scrollbar-width: none; }
     .mtabs::-webkit-scrollbar { display: none; }
+    /* 히어로 섹션 선택 버튼 */
+    .sec-btn { background: rgba(255,255,255,.85); border-color: rgba(191,219,254,.9); box-shadow: 0 4px 14px -8px rgba(37,99,235,.25); }
+    .sec-btn:hover { border-color: rgba(6,182,212,.6); transform: translateY(-1px); }
+    .sec-btn i { color: #3B82F6; }
+    .sec-btn.sec-survey { background: linear-gradient(90deg, rgba(255,251,235,.95), rgba(255,241,242,.95)); border-color: #FDE68A; }
+    .sec-btn.sec-survey i { color: #F43F5E; }
+    .sec-btn[aria-selected="true"] { background: linear-gradient(90deg, #2563EB, #06B6D4); border-color: transparent; color: #fff; font-weight: 800; box-shadow: 0 8px 20px -8px rgba(37,99,235,.55); }
+    .sec-btn.sec-survey[aria-selected="true"] { background: linear-gradient(90deg, #FBBF24, #FB7185); box-shadow: 0 8px 20px -8px rgba(244,63,94,.5); }
+    .sec-btn[aria-selected="true"] i, .sec-btn[aria-selected="true"] .sec-num, .sec-btn[aria-selected="true"] span { color: #fff; }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -371,11 +379,11 @@
     <div class="aurora-orb-1"></div>
     <div class="aurora-orb-2"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-7">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-6 lg:gap-10 items-center">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-10 items-center">
         
         <!-- 좌측 7컬럼: 글로우 필 태그, 메인 타이틀, 슬로건 슬롯, CTA 버튼 2종 -->
-        <div class="contents sm:block lg:col-span-7 sm:space-y-3.5">
+        <div class="contents sm:block lg:col-span-7 sm:space-y-3">
           <!-- 글로우 필 태그 -->
           <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-blue-200/80 shadow-sm shadow-blue-500/10">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-500"></i>
@@ -403,176 +411,50 @@
             </p>
           </div>
 
-          <!-- 필(Pill)형 CTA 버튼 그룹 -->
-          <div class="order-3 sm:order-none grid grid-cols-3 gap-2 sm:pt-0.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
-            <button
-              type="button"
-              onclick="go('leaflet')"
-              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-500/25 transition-all cursor-pointer"
-            >
-              <i data-lucide="file-text" class="w-4 h-4"></i>
-              <span class="sm:hidden">리플릿</span><span class="hidden sm:inline">참가 안내 리플릿</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="goTab('topics')"
-              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-white/90 hover:bg-white border border-blue-200/90 text-slate-800 hover:text-blue-600 font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer"
-            >
-              <span class="sm:hidden">발표 주제</span><span class="hidden sm:inline">발표 주제 보기</span>
-              <i data-lucide="arrow-right" class="w-4 h-4 text-cyan-500"></i>
-            </button>
-
-            <button
-              type="button"
-              id="hero-apply-btn"
-              onclick="go('apply')"
-              class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-2.5 rounded-full bg-slate-900 hover:bg-blue-600 text-white font-bold text-xs sm:text-sm shadow-lg shadow-slate-900/20 transition-all cursor-pointer"
-            >
-              <i data-lucide="user-plus" class="w-4 h-4"></i>
-              <span id="hero-apply-label">신청하기</span>
-            </button>
-          </div>
-
-          <!-- 만족도 조사 배너 (행사 당일 16:00부터 자동 표시) -->
-          <a href="/survey" onclick="event.preventDefault(); go('survey')"
-            class="survey-only hidden order-4 sm:order-none max-w-xl items-center gap-3 rounded-2xl px-4 py-3 bg-gradient-to-r from-amber-50 via-rose-50 to-white border border-amber-200 shadow-sm shadow-amber-500/10 hover:border-amber-300 transition group">
-            <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md shrink-0">
-              <i data-lucide="star" class="w-4 h-4"></i>
-            </span>
-            <span class="min-w-0">
-              <span class="block text-sm font-extrabold text-slate-900">만족도 조사에 참여해 주세요</span>
-              <span class="block text-xs text-slate-600 mt-0.5">참여 학생 · 참관자 대상 · 여러분의 의견이 다음 발표회를 만듭니다.</span>
-            </span>
-            <span class="ml-auto shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-xs font-bold transition">
-              참여하기 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </span>
-          </a>
         </div>
 
-        <!-- 우측 5컬럼: 2x2 프로스티드 글래스 벤토 그리드 -->
-        <div class="order-2 sm:order-none lg:col-span-5">
-          <div class="grid grid-cols-2 gap-2 sm:gap-3">
-            
-            <!-- 벤토 카드 1: 일시 -->
-            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
-                <span class="flex items-center gap-1.5 sm:gap-2">
-                  <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-sm shadow-blue-500/20">
-                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                  </span>
-                  <span class="text-xs font-bold text-slate-700">일시</span>
-                </span>
-                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-blue-400 uppercase">DATE // 01</span>
-              </div>
-              <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-blue-50/70 border border-blue-100">
-                  <p class="text-[13px] sm:text-sm font-bold text-slate-900">2026. 12. 21(월)</p>
-                  <p class="font-mono-tech text-[11px] sm:text-xs font-bold text-blue-600 mt-0.5">15:00 ~ 18:00</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 벤토 카드 2: 장소 -->
-            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
-                <span class="flex items-center gap-1.5 sm:gap-2">
-                  <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-400 text-white flex items-center justify-center shadow-sm shadow-cyan-500/20">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
-                  </span>
-                  <span class="text-xs font-bold text-slate-700">장소</span>
-                </span>
-                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-cyan-500 uppercase">VENUE // 02</span>
-              </div>
-              <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-cyan-50/70 border border-cyan-100">
-                  <p class="text-[13px] sm:text-sm font-bold text-slate-900">경기창조고</p>
-                  <p class="text-[11px] sm:text-xs font-semibold text-cyan-700 mt-0.5">안성맞춤 스터디랩 등</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 벤토 카드 3: 대상 -->
-            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
-                <span class="flex items-center gap-1.5 sm:gap-2">
-                  <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
-                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                  </span>
-                  <span class="text-xs font-bold text-slate-700">관람자</span>
-                </span>
-                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-indigo-400 uppercase">TARGET // 03</span>
-              </div>
-              <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-indigo-50/70 border border-indigo-100">
-                  <p class="text-[13px] sm:text-sm font-bold text-slate-900">본교 1·2학년 학생</p>
-                  <p class="text-[11px] sm:text-xs font-semibold text-indigo-700 mt-0.5 leading-snug">참여 희망 학부모 및 관내 교육공동체 일원</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- 벤토 카드 4: 운영 방식 -->
-            <div class="glass-white-card rounded-2xl p-2.5 sm:p-3.5 flex flex-col">
-              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
-                <span class="flex items-center gap-1.5 sm:gap-2">
-                  <span class="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 text-white flex items-center justify-center shadow-sm shadow-sky-500/20">
-                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
-                  </span>
-                  <span class="text-xs font-bold text-slate-700">운영 내용</span>
-                </span>
-                <span class="hidden sm:inline font-mono-tech text-[10px] font-bold tracking-widest text-sky-500 uppercase">FORMAT // 04</span>
-              </div>
-              <div class="flex-1 flex flex-col">
-                <div class="flex-1 rounded-xl px-2 sm:px-3 py-1.5 bg-sky-50/70 border border-sky-100">
-                  <ul class="space-y-0.5 text-[11px] sm:text-xs font-semibold text-slate-800 leading-snug">
-                    <li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full bg-sky-500 shrink-0"></span><span>학술주제탐구 부스형 발표</span></li>
-                    <li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full bg-sky-500 shrink-0"></span><span>프레젠테이션 발표</span></li>
-                    <li class="flex gap-1.5"><span class="mt-[6px] w-1 h-1 rounded-full bg-sky-500 shrink-0"></span><span>대학생 연계 영화 제작 프로젝트 작품 상영</span></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-
+        <!-- 우측 5컬럼: 섹션 선택 버튼 (5개 같은 크기) -->
+        <nav aria-label="섹션 선택" role="tablist" class="order-2 sm:order-none lg:col-span-5">
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            <button id="tab-btn-overview" type="button" role="tab" aria-selected="false" aria-controls="panel-overview" onclick="go('overview')"
+              class="sec-btn flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 py-2.5 sm:py-3.5 rounded-2xl border text-center transition-all cursor-pointer">
+              <span class="sec-num font-mono-tech text-[9.5px] sm:text-[10px] font-bold text-slate-400 leading-none">01</span>
+              <i data-lucide="compass" class="w-5 h-5"></i>
+              <span class="text-[11.5px] sm:text-[13px] font-bold text-slate-700 leading-tight break-keep">개요 · 취지</span>
+            </button>
+            <button id="tab-btn-greeting" type="button" role="tab" aria-selected="false" aria-controls="panel-greeting" onclick="go('greeting')"
+              class="sec-btn flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 py-2.5 sm:py-3.5 rounded-2xl border text-center transition-all cursor-pointer">
+              <span class="sec-num font-mono-tech text-[9.5px] sm:text-[10px] font-bold text-slate-400 leading-none">02</span>
+              <i data-lucide="message-square-quote" class="w-5 h-5"></i>
+              <span class="text-[11.5px] sm:text-[13px] font-bold text-slate-700 leading-tight break-keep"><span class="sm:hidden">인사말씀</span><span class="hidden sm:inline">인사말씀</span></span>
+            </button>
+            <button id="tab-btn-place" type="button" role="tab" aria-selected="false" aria-controls="panel-place" onclick="go('place')"
+              class="sec-btn flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 py-2.5 sm:py-3.5 rounded-2xl border text-center transition-all cursor-pointer">
+              <span class="sec-num font-mono-tech text-[9.5px] sm:text-[10px] font-bold text-slate-400 leading-none">03</span>
+              <i data-lucide="map" class="w-5 h-5"></i>
+              <span class="text-[11.5px] sm:text-[13px] font-bold text-slate-700 leading-tight break-keep"><span class="sm:hidden">장소 안내</span><span class="hidden sm:inline">장소 안내</span></span>
+            </button>
+            <button id="tab-btn-topics" type="button" role="tab" aria-selected="false" aria-controls="panel-topics" onclick="go('topics')"
+              class="sec-btn flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 py-2.5 sm:py-3.5 rounded-2xl border text-center transition-all cursor-pointer">
+              <span class="sec-num font-mono-tech text-[9.5px] sm:text-[10px] font-bold text-slate-400 leading-none">04</span>
+              <i data-lucide="layout-grid" class="w-5 h-5"></i>
+              <span class="text-[11.5px] sm:text-[13px] font-bold text-slate-700 leading-tight break-keep"><span class="sm:hidden">발표 주제</span><span class="hidden sm:inline">발표 주제</span></span>
+            </button>
+            <button id="tab-btn-survey" type="button" role="tab" aria-selected="false" aria-controls="panel-survey" onclick="go('survey')"
+              class="sec-btn sec-survey flex flex-col items-center justify-center gap-1 sm:gap-1.5 px-1 py-2.5 sm:py-3.5 rounded-2xl border text-center transition-all cursor-pointer">
+              <span class="sec-num font-mono-tech text-[9.5px] sm:text-[10px] font-bold text-slate-400 leading-none">05</span>
+              <i data-lucide="star" class="w-5 h-5"></i>
+              <span class="text-[11.5px] sm:text-[13px] font-bold text-slate-700 leading-tight break-keep"><span class="sm:hidden">만족도</span><span class="hidden sm:inline">만족도 조사</span></span>
+            </button>
           </div>
-        </div>
+        </nav>
 
       </div>
     </div>
   </header>
 
-  <!-- ==================== 3. 플로팅 글래스 필(Pill) 탭 내비게이션 ==================== -->
-  <div class="hidden sm:block sticky top-3 z-30 px-4 sm:px-6 lg:px-8 mt-4">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      
-      <!-- 플로팅 글래스 필 컨테이너 -->
-      <nav aria-label="주요 메뉴" role="tablist"
-        class="inline-flex flex-wrap items-center gap-0.5 p-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-blue-200/80 shadow-lg shadow-blue-900/5 self-start">
-        <button id="tab-btn-overview" role="tab" aria-selected="false" aria-controls="panel-overview" onclick="go('overview')"
-          class="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:text-blue-600 transition-all cursor-pointer">
-          <span class="font-mono-tech text-[10px] opacity-60">01</span><i data-lucide="compass" class="w-4 h-4"></i><span>행사 개요 · 취지</span>
-        </button>
-        <button id="tab-btn-greeting" role="tab" aria-selected="false" aria-controls="panel-greeting" onclick="go('greeting')"
-          class="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:text-blue-600 transition-all cursor-pointer">
-          <span class="font-mono-tech text-[10px] opacity-60">02</span><i data-lucide="message-square-quote" class="w-4 h-4"></i><span>인사말씀</span>
-        </button>
-        <button id="tab-btn-place" role="tab" aria-selected="false" aria-controls="panel-place" onclick="go('place')"
-          class="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:text-blue-600 transition-all cursor-pointer">
-          <span class="font-mono-tech text-[10px] opacity-60">03</span><i data-lucide="map" class="w-4 h-4"></i><span>장소 안내</span>
-        </button>
-        <button id="tab-btn-topics" role="tab" aria-selected="false" aria-controls="panel-topics" onclick="go('topics')"
-          class="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:text-blue-600 transition-all cursor-pointer">
-          <span class="font-mono-tech text-[10px] opacity-60">04</span><i data-lucide="layout-grid" class="w-4 h-4"></i><span>발표 주제</span>
-        </button>
-        <button id="tab-btn-survey" role="tab" aria-selected="false" aria-controls="panel-survey" onclick="go('survey')"
-          class="inline-flex items-center gap-1.5 px-4 lg:px-5 py-2.5 rounded-full text-sm font-semibold text-slate-600 hover:text-blue-600 transition-all cursor-pointer">
-          <span class="font-mono-tech text-[10px] opacity-60">05</span><i data-lucide="star" class="w-4 h-4"></i><span>만족도 조사</span>
-        </button>
-      </nav>
-    </div>
-  </div>
-
   <!-- ==================== 4. 메인 콘텐츠 영역 ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
 
     <!-- ============================================================
          [1] 행사 개요 및 행사 취지
@@ -1678,9 +1560,7 @@
         const btn = document.getElementById(`tab-btn-${key}`);
         const panel = document.getElementById(`panel-${key}`);
         const on = key === tabKey;
-        btn.setAttribute('aria-selected', String(on));
-        ['bg-gradient-to-r', 'from-blue-600', 'to-cyan-500', 'text-white', 'font-bold', 'shadow-md', 'shadow-blue-500/25'].forEach((c) => btn.classList.toggle(c, on));
-        ['text-slate-600', 'font-semibold', 'hover:text-blue-600'].forEach((c) => btn.classList.toggle(c, !on));
+        btn.setAttribute('aria-selected', String(on && (document.body.dataset.mview !== 'home' || !isMobile())));
         panel.classList.toggle('hidden', !on);
       });
       // 모바일 상단 탭: 선택한 탭이 보이도록 가로 스크롤
@@ -2176,6 +2056,7 @@
     })();
 
     function surveyIsOpen() {
+      return true;   // 당일 사이트(/day)는 시간 제한 없이 항상 참여 가능
       let preview = false;
       try { preview = sessionStorage.getItem('surveyPreview') === '1'; } catch (e) {}
       if (preview) return true;                       // ?survey-preview 로 들어오면 숨김 중에도 확인 가능
