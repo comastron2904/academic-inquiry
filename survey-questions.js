@@ -16,63 +16,36 @@
   const REVISIT = ['예', '잘 모르겠음', '아니오'];
 
   window.SURVEY_DEF = {
-    /* ====================== 발표 참여 학생 (성찰) ====================== */
+    /* ====================== 발표 참여 학생 (성찰) ======================
+     * 탐구 과정 → 발표 과정 → 전반적 성찰 (7문항)
+     */
     student: {
       label: '발표 참여 학생',
-      desc: '탐구 과정과 발표를 스스로 돌아보는 성찰 설문',
+      desc: '탐구 과정과 발표 과정을 스스로 돌아보는 성찰 설문',
       sections: [
         {
-          title: '탐구 과정 자기 성찰',
+          title: '탐구 과정',
           legend: AGREE,
           items: [
-            { k: 'topic',      type: 'scale', q: '내 관심과 진로에 맞는 탐구 주제를 스스로 정했다.' },
-            { k: 'question',   type: 'scale', q: '탐구 질문이 구체적이고 답을 찾을 수 있는 형태였다.' },
-            { k: 'research',   type: 'scale', q: '신뢰할 수 있는 자료(논문·통계·공식 자료 등)를 충분히 찾아 활용했다.' },
-            { k: 'source',     type: 'scale', q: '참고한 자료의 출처를 정확히 밝혔다.' },
-            { k: 'method',     type: 'scale', q: '탐구 질문에 맞는 방법(실험·설문·문헌 분석 등)을 골라 계획대로 진행했다.' },
-            { k: 'analysis',   type: 'scale', q: '자료를 근거로 결과를 논리적으로 분석했다.' },
-            { k: 'conclusion', type: 'scale', q: '결론이 탐구 질문에 대한 답이 되었고, 탐구의 한계도 인식했다.' },
-            { k: 'schedule',   type: 'scale', q: '계획한 일정에 맞춰 탐구를 진행했다.' }
+            { k: 'question', type: 'scale', q: '나의 관심과 진로를 바탕으로 탐구 질문을 스스로 세우고 구체화했다.' },
+            { k: 'research', type: 'scale', q: '신뢰할 수 있는 자료와 적절한 방법을 활용해 탐구를 진행했다.' },
+            { k: 'analysis', type: 'scale', q: '탐구 결과를 근거에 기반해 분석하고, 결론과 탐구의 한계를 정리했다.' }
           ]
         },
         {
-          title: '발표 자기 성찰',
+          title: '발표 과정',
           legend: AGREE,
           items: [
-            { k: 'poster',   type: 'scale', q: 'A1 포스터에 핵심 내용을 알아보기 쉽게 정리했다.' },
-            { k: 'oral',     type: 'scale', q: '구술 발표에서 탐구 과정과 결과를 명확하게 설명했다.' },
-            { k: 'qa',       type: 'scale', q: '질의응답에서 질문의 의도를 파악하고 근거를 들어 답했다.' },
-            { k: 'metacog',  type: 'scale', q: '발표를 하면서 내 사고 과정의 부족한 점을 발견했다.' }
+            { k: 'present',  type: 'scale', q: '탐구 과정과 결과를 다른 사람이 이해하기 쉽게 설명했다.' },
+            { k: 'feedback', type: 'scale', q: '질의응답과 피드백을 통해 나의 탐구를 다시 돌아보고 보완할 점을 찾았다.' }
           ]
         },
         {
-          title: '배움과 성장',
+          title: '전반적 성찰',
           legend: AGREE,
           items: [
-            { k: 'understanding', type: 'scale', q: '탐구 주제에 대한 학문적 이해가 깊어졌다.' },
-            { k: 'peer',          type: 'scale', q: '다른 학생의 부스를 보며 새로운 탐구 관점이나 방법을 알게 되었다.' },
-            { k: 'feedback',      type: 'scale', q: '관람객의 질문과 피드백이 내 탐구를 돌아보는 데 도움이 되었다.' },
-            { k: 'motivation',    type: 'scale', q: '다음 탐구에 도전하고 싶은 마음이 생겼다.' }
-          ]
-        },
-        {
-          title: '서술형 성찰',
-          items: [
-            { k: 'w_difficulty', type: 'text', q: '탐구 과정에서 가장 어려웠던 점과, 그것을 어떻게 해결했는지 적어 주세요.' },
-            { k: 'w_question',   type: 'text', q: '관람객에게 받은 질문 중 가장 기억에 남는 질문과 그 이유는 무엇인가요?' },
-            { k: 'w_change',     type: 'text', q: '다시 탐구한다면 바꾸고 싶은 점은 무엇인가요? (주제, 자료 조사, 방법 등)' },
-            { k: 'w_peer',       type: 'text', q: '다른 학생의 부스 중 가장 인상 깊었던 탐구와 그 탐구에서 배운 점을 적어 주세요.' },
-            { k: 'w_career',     type: 'text', q: '이번 탐구가 나의 진로나 앞으로의 학습에 어떤 영향을 주었나요?' }
-          ]
-        },
-        {
-          title: '행사 운영',
-          legend: AGREE,
-          items: [
-            { k: 'support', type: 'scale',  q: '탐구 준비 기간과 지원(지도교사 피드백 등)이 충분했다.' },
-            { k: 'space',   type: 'scale',  q: '부스 공간과 발표 환경이 적절했다.' },
-            { k: 'revisit', type: 'choice', q: '다음에도 학술주제탐구 발표회에 참여하고 싶나요?', opts: REVISIT },
-            { k: 'w_wish',  type: 'text',   q: '행사 운영에 바라는 점이 있다면 적어 주세요.' }
+            { k: 'growth',  type: 'scale', q: '이번 프로젝트를 통해 스스로 질문하고 탐구하는 힘이 성장했다.' },
+            { k: 'w_learn', type: 'text', req: true, q: '탐구와 발표의 전 과정을 돌아보며 가장 크게 배우거나 느낀 점을 적어 주세요.' }
           ]
         }
       ]

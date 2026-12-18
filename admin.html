@@ -443,9 +443,9 @@
         const sec = (t) => def.sections.find((x) => x.title === t);
         $('sv-stats').innerHTML =
           stat('응답 수', unit(n, '명'), 'text-slate-900') +
-          stat('탐구 과정 자기 성찰', unit(fmt2(sectionAvg(rows, sec('탐구 과정 자기 성찰'))), '/ 5'), 'text-blue-600') +
-          stat('발표 자기 성찰', unit(fmt2(sectionAvg(rows, sec('발표 자기 성찰'))), '/ 5'), 'text-cyan-600') +
-          stat('배움과 성장', unit(fmt2(sectionAvg(rows, sec('배움과 성장'))), '/ 5'), 'text-rose-500');
+          stat('탐구 과정', unit(fmt2(sectionAvg(rows, sec('탐구 과정'))), '/ 5'), 'text-blue-600') +
+          stat('발표 과정', unit(fmt2(sectionAvg(rows, sec('발표 과정'))), '/ 5'), 'text-cyan-600') +
+          stat('탐구 역량 성장', unit(fmt2(itemAvg(rows, 'growth').avg), '/ 5'), 'text-rose-500');
       }
 
       // 문항별 평균 막대
