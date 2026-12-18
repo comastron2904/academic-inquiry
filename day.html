@@ -547,36 +547,8 @@
               </div>
             </div>
 
-            <!-- 추진 목적 회전 스테이지 (큰 박스) -->
-            <div id="goal-area" class="goal-area">
-              <button
-                type="button"
-                id="goal-stage"
-                onclick="go('goal/' + (goalIndex + 1))"
-                aria-label="현재 표시 중인 추진 목적 상세 보기"
-                class="goal-stage w-full text-left rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 cursor-pointer"
-              >
-                <div class="flex items-center justify-between mb-2">
-                  <span class="inline-flex items-center gap-2">
-                    <span id="goal-stage-badge" class="goal-badge w-8 h-8 rounded-xl text-white text-sm font-extrabold font-mono-tech flex items-center justify-center shadow-md">01</span>
-                    <span id="goal-stage-code" class="font-mono-tech text-[10px] font-bold tracking-widest text-blue-500">GOAL 01 / 04</span>
-                  </span>
-                  <span class="goal-more text-[11px] font-bold text-blue-600 inline-flex items-center gap-1">
-                    자세히 보기 <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-                  </span>
-                </div>
-                <div id="goal-stage-body" class="goal-fade min-h-[88px] sm:min-h-[72px]">
-                  <h3 id="goal-stage-title" class="text-[15px] sm:text-base font-extrabold text-slate-900 mb-1"></h3>
-                  <p id="goal-stage-text" class="text-[13px] sm:text-sm leading-relaxed text-slate-600"></p>
-                </div>
-                <div class="mt-2.5 h-1 w-full rounded-full bg-blue-100/80 overflow-hidden">
-                  <div id="goal-progress" class="goal-progress h-full rounded-full"></div>
-                </div>
-              </button>
-
-              <!-- 하단 4분할 목적 박스 (작은 박스) -->
-              <div id="goal-chips" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5"></div>
-            </div>
+            <!-- 추진 목적: 줄글 목록 -->
+            <ol id="goal-list" class="goal-area space-y-3.5 sm:space-y-4"></ol>
           </div>
         </div>
 
@@ -1714,7 +1686,7 @@
       m.classList.add('hidden');
       m.classList.remove('flex');
       document.body.style.overflow = '';
-      if (id === 'goal-modal') document.getElementById('goal-area').classList.remove('is-paused');
+      if (id === 'goal-modal') document.getElementById('goal-area')?.classList.remove('is-paused');
     }
 
     function render(route) {
@@ -2555,8 +2527,20 @@
     let goalModalIndex = 0;
     const goalCode = (i) => `GOAL 0${i + 1} / 0${GOALS.length}`;
 
+    function renderGoalList() {
+      document.getElementById('goal-list').innerHTML = GOALS.map((g) => `
+        <li class="flex gap-3">
+          <span class="font-mono-tech text-[13px] font-extrabold leading-6 shrink-0" style="color:${g.color}">${escapeHtml(g.mark)}</span>
+          <p class="text-[13.5px] sm:text-sm leading-relaxed text-slate-600 break-keep">
+            <strong class="block text-[14.5px] sm:text-[15px] font-extrabold text-slate-900 mb-0.5">${escapeHtml(g.title)}</strong>
+            ${escapeHtml(g.text)}
+          </p>
+        </li>`).join('');
+    }
+
     function renderGoalChips() {
       const wrap = document.getElementById('goal-chips');
+      if (!wrap) return;
       wrap.innerHTML = GOALS.map((g, i) => `
         <button type="button" class="goal-chip rounded-xl px-3 py-2.5 text-left cursor-pointer" data-goal="${i}"
           style="--goal-color:${g.color}" onclick="go('goal/${i + 1}')"
@@ -2577,6 +2561,7 @@
       const g = GOALS[goalIndex];
 
       const badge = document.getElementById('goal-stage-badge');
+      if (!badge) return;
       badge.textContent = g.mark;
       badge.style.setProperty('--goal-color', g.color);
       document.getElementById('goal-stage-code').textContent = goalCode(goalIndex);
@@ -2614,7 +2599,7 @@
     function openGoalModal(i) {
       showGoal(i);
       fillGoalModal(i);
-      document.getElementById('goal-area').classList.add('is-paused');
+      document.getElementById('goal-area')?.classList.add('is-paused');
       if (document.getElementById('goal-modal').classList.contains('hidden')) openModal('goal-modal');
     }
 
@@ -2630,7 +2615,7 @@
     }
 
     // 진행 바가 끝나면 다음 목적으로 자동 전환 (마우스 오버·팝업 중에는 일시정지)
-    document.getElementById('goal-progress').addEventListener('animationend', () => showGoal(goalIndex + 1));
+    document.getElementById('goal-progress')?.addEventListener('animationend', () => showGoal(goalIndex + 1));
 
     document.getElementById('goal-modal').addEventListener('click', (e) => {
       if (e.target.id === 'goal-modal') closeGoalModal();
@@ -2644,8 +2629,7 @@
     });
 
     document.getElementById('map-modal-img').src = document.getElementById('floor-map-img').src;
-    renderGoalChips();
-    showGoal(0);
+    renderGoalList();
     selectFilter('all');
     // 404 페이지나 다른 경로로 넘어온 경우(?route=apply, #/apply)도 원래 주소로 복원
     updateSurveyButtons();
