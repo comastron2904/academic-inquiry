@@ -111,9 +111,20 @@ delete from public.applicants;
 - **결과 확인:** `/admin` → "만족도 조사" 탭 → 참관자 / 참여 학생. 문항별 평균, 응답별 상세(서술형 포함), CSV를 볼 수 있습니다.
 
 ## 행사 당일 안내 사이트 (/day)
-- `day.html`은 본 사이트(`index.html`)의 복사본입니다. 당일 안내용으로 자유롭게 고치세요. 주소는 `/day`, `/day/booth`, `/day/survey` …처럼 앞에 `/day`가 붙습니다.
-- **자동 이동:** 2026-12-21 00:00 ~ 23:59에는 원래 주소로 들어오면 당일 사이트의 같은 화면으로 이동합니다. (`/` → `/day`, `/booth/gym` → `/day/booth/gym`, `/apply` → `/day/apply`)
+- `day.html`은 당일 안내용 사이트입니다. 섹션 5개로 구성되어 있고 각각 주소가 있습니다.
+
+| 주소 | 섹션 |
+|---|---|
+| `/day/overview` | 01 행사 개요 및 행사 취지 (개요 · 추진 목적 · 운영 일정) |
+| `/day/greeting` | 02 행사 주최 인사말씀 |
+| `/day/place` | 03 장소 안내 (공간 배치도 · 행사장별 운영 · 오시는 길) |
+| `/day/topics` (`/day/topics/gym` 등) | 04 발표 주제 리스트 |
+| `/day/survey` (`/survey/student`, `/survey/visitor`) | 05 만족도 조사 |
+
+- **인사말씀 수정:** `day.html`에서 `[2] 행사 주최 인사말씀` 부분의 `[ ]` 안 내용을 바꾸세요. 사진은 같은 폴더에 `greeting.jpg`를 넣으면 자동으로 표시됩니다.
+- **자동 이동:** 2026-12-21 00:00 ~ 23:59에는 원래 주소로 들어오면 당일 사이트로 이동합니다. (`/` → `/day`, `/booth/gym` → `/day/topics/gym`, `/survey` → `/day/survey`, `/info` → `/day/overview`)
 - **운영자 화면** `/admin`은 이동하지 않습니다.
-- **당일에 원래 사이트 확인:** 주소 끝에 `?stay`를 붙이세요. (예: `https://example.vercel.app/?stay`) 그 브라우저 창에서는 계속 원래 사이트가 보입니다.
-- **날짜 바꾸기:** `index.html` 맨 위 `DAY-REDIRECT` 부분의 `DAY_FROM`, `DAY_TO`를 수정합니다. 자동 이동을 없애려면 그 `<script>` 블록을 지우면 됩니다.
-- `day.html`을 고칠 때 `ROUTE_BASE = '/day'` 줄은 그대로 두세요. (주소 처리에 필요)
+- **당일에 원래 사이트 확인:** 주소 끝에 `?stay`를 붙이세요.
+- **날짜 바꾸기:** `index.html` 맨 위 `DAY-REDIRECT` 부분의 `DAY_FROM`, `DAY_TO`를 수정합니다.
+- **만족도 조사:** 당일 사이트에서는 공개(`SURVEY_ENABLED = true`)되어 있습니다. 원래 사이트(`index.html`)는 숨김 상태입니다.
+- `day.html`을 고칠 때 `ROUTE_BASE = '/day'` 줄은 그대로 두세요.
