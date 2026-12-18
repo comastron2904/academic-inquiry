@@ -473,7 +473,7 @@
         <th class="${th}">${svKind === 'visitor' ? '성함 · 연락처' : '학번 · 이름'}</th>
         <th class="${th}">${svKind === 'visitor' ? '구분' : svKind === 'student' ? '부스' : '학년'}</th>
         ${sections.map((sec) => `<th class="${th} text-center" title="${esc(sec.title)}">${esc(sec.title.replace(' 자기 성찰', '').replace('만족도', '').trim())}</th>`).join('')}
-        <th class="${th} text-center">${svKind === 'viewer' ? '도전 의향' : svKind === 'visitor' ? '지속·확대' : '재참여'}</th><th class="${th} text-center">상세</th><th class="${th} text-center">삭제</th></tr>`;
+        <th class="${th} text-center">${svKind === 'viewer' ? '도전 의향' : svKind === 'visitor' ? '지속·확대' : '역량 성장'}</th><th class="${th} text-center">상세</th><th class="${th} text-center">삭제</th></tr>`;
 
       const cols = 7 + sections.length;
       $('sv-rows').innerHTML = rows.map((r, i) => {
@@ -489,7 +489,8 @@
         const detail = svItems(svKind).filter((it) => a[it.k] !== undefined).map((it) => {
           const v = a[it.k];
           const shown = v === null ? '<span class="text-slate-400">참여 안 함</span>' : isScale(it) ? `<b class="font-mono-tech text-rose-500">${v}</b>` : esc(v);
-          return `<div class="${it.type === 'text' ? 'sm:col-span-2' : ''}"><span class="text-[11px] text-slate-400">${esc(it.section)} · ${esc(it.q)}</span><p class="text-[13px] text-slate-700">${shown}</p></div>`;
+          const note = a[`${it.k}_note`] ? `<span class="block mt-0.5 text-[12px] text-slate-600 bg-white/70 border border-amber-100 rounded-lg px-2 py-1">✎ ${esc(a[`${it.k}_note`])}</span>` : '';
+          return `<div class="${it.type === 'text' ? 'sm:col-span-2' : ''}"><span class="text-[11px] text-slate-400">${esc(it.section)} · ${esc(it.q)}</span><p class="text-[13px] text-slate-700">${shown}</p>${note}</div>`;
         }).join('');
         return `
           <tr class="hover:bg-amber-50/40 align-top">
@@ -502,7 +503,7 @@
               const v = keys.map((k) => Number(a[k])).filter((x) => x >= 1 && x <= 5);
               return `<td class="px-3 py-3 text-center font-mono-tech font-bold text-slate-700">${v.length ? (v.reduce((p, c) => p + c, 0) / v.length).toFixed(1) : '-'}</td>`;
             }).join('')}
-            <td class="px-3 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc((svKind === 'viewer' ? a.motivation : svKind === 'visitor' ? a.expand : a.revisit) || '-')}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc((svKind === 'viewer' ? a.motivation : svKind === 'visitor' ? a.expand : a.growth) || '-')}</td>
             <td class="px-3 py-3 text-center"><button onclick="toggleSvDetail(${Number(r.id)})" class="px-2.5 py-1 rounded-full border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-50">보기</button></td>
             <td class="px-3 py-3 text-center">
               <button onclick="removeSurvey(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">
@@ -538,10 +539,14 @@
         : svKind === 'viewer'
         ? [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => r.name]]
         : [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => r.name], ['장소', (r) => r.venue], ['탐구 주제', (r) => r.topic]];
-      const head = [...base.map((b) => b[0]), ...items.map((it) => `[${it.section}] ${it.q}`)];
+      const head = [...base.map((b) => b[0]), ...items.flatMap((it) => it.note ? [`[${it.section}] ${it.q}`, `[${it.section}] ${it.q} - 성찰 메모`] : [`[${it.section}] ${it.q}`])];
       const body = rows.map((r) => [
         ...base.map((b) => b[1](r)),
-        ...items.map((it) => { const v = (r.answers || {})[it.k]; return v === undefined ? '' : v === null ? '참여 안 함' : v; })
+        ...items.flatMap((it) => {
+          const a = r.answers || {}, v = a[it.k];
+          const cell = v === undefined ? '' : v === null ? '참여 안 함' : v;
+          return it.note ? [cell, a[`${it.k}_note`] || ''] : [cell];
+        })
       ].map(c).join(','));
       const csv = '﻿' + [head.map(c).join(','), ...body].join('\r\n');
       const a = document.createElement('a');

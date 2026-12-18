@@ -311,6 +311,12 @@
     .sv-scale { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-height:2.9rem; padding:.3rem .15rem; border-radius:.75rem; border:1px solid #FDE68A; background:#fff; font-size:14px; line-height:1.1; font-weight:800; color:#64748B; transition:all .15s; }
     .sv-scale-lbl { font-size:9.5px; font-weight:600; letter-spacing:-.02em; color:#94A3B8; white-space:nowrap; }
     .peer:checked + .sv-scale .sv-scale-lbl { color:rgba(255,255,255,.92); }
+    .sv-guide { margin:-2px 0 10px; padding:8px 11px; border-radius:12px; background:rgba(255,255,255,.75); border:1px dashed #FCD34D; }
+    .sv-guide-t { font-size:11px; font-weight:800; color:#D97706; margin-bottom:3px; }
+    .sv-guide li { position:relative; padding-left:11px; font-size:12px; line-height:1.55; color:#64748B; }
+    .sv-guide li::before { content:''; position:absolute; left:1px; top:.62em; width:4px; height:4px; border-radius:9999px; background:#FBBF24; }
+    .sv-note { margin-top:8px; animation:svNoteIn .18s ease-out; }
+    @keyframes svNoteIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
     .sv-scale.sv-na { font-size:11.5px; font-weight:700; border-color:#E2E8F0; color:#94A3B8; }
     .peer:checked + .sv-scale { border-color:transparent; background:linear-gradient(135deg,#FBBF24,#FB7185); color:#fff; }
     .peer:checked + .sv-scale.sv-na { background:#64748B; }
@@ -2179,7 +2185,8 @@
       const name = `${kind}-${it.k}`;
       const required = it.type !== 'text' || it.req;
       const star = required ? ' <span class="text-rose-500">*</span>' : '';
-      const head = `<p class="text-[13px] font-bold text-slate-800 leading-snug mb-2"><span class="sv-num font-mono-tech text-rose-400 mr-1"></span>${svEsc(it.q)}${star}</p>`;
+      const head = `<p class="text-[13px] font-bold text-slate-800 leading-snug mb-2"><span class="sv-num font-mono-tech text-rose-400 mr-1"></span>${svEsc(it.q)}${star}</p>`
+        + (it.guide && it.guide.length ? `<div class="sv-guide"><p class="sv-guide-t">이렇게 돌아보세요</p><ul>${it.guide.map((g) => `<li>${svEsc(g)}</li>`).join('')}</ul></div>` : '');
       let body = '';
       if (it.type === 'scale' || it.type === 'scale_na') {
         const btns = [1, 2, 3, 4, 5].map((n) =>
@@ -2187,13 +2194,17 @@
         const na = it.type === 'scale_na'
           ? `<label class="cursor-pointer col-span-5 sm:col-span-1"><input type="radio" name="${name}" value="0" class="sr-only peer" /><span class="sv-scale sv-na">참여 안 함</span></label>` : '';
         body = `<div class="grid ${it.type === 'scale_na' ? 'grid-cols-5 sm:grid-cols-6' : 'grid-cols-5'} gap-1.5">${btns}${na}</div>`;
+        if (it.note) {
+          body += `<div class="sv-note hidden"><p class="text-[11.5px] font-bold text-slate-500 mb-1"><span class="sv-note-lbl"></span> <span class="font-medium text-slate-400">(선택)</span></p>`
+            + `<textarea name="${name}__note" rows="2" maxlength="300" placeholder="발견하거나 성찰한 내용이 있다면 간단히 적어 보세요." class="w-full px-3.5 py-2 rounded-xl border border-amber-200 bg-white text-[13px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-100 transition resize-none"></textarea></div>`;
+        }
       } else if (it.type === 'choice') {
         body = `<div class="grid grid-cols-${it.opts.length} gap-1.5">` + it.opts.map((o) =>
           `<label class="cursor-pointer"><input type="radio" name="${name}" value="${svEsc(o)}" class="sr-only peer" /><span class="sv-pill">${svEsc(o)}</span></label>`).join('') + '</div>';
       } else {
         body = `<textarea name="${name}" rows="2" maxlength="500" class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition resize-none"></textarea>`;
       }
-      return `<div class="sv-item p-2 -m-2" data-k="${it.k}" data-type="${it.type}" data-req="${required ? 1 : 0}"${it.show ? ` data-show="${it.show}"` : ''}>${head}${body}</div>`;
+      return `<div class="sv-item p-2 -m-2" data-k="${it.k}" data-type="${it.type}" data-req="${required ? 1 : 0}"${it.show ? ` data-show="${it.show}"` : ''}${it.note ? ` data-note-lo="${svEsc(it.note[0])}" data-note-hi="${svEsc(it.note[1])}"` : ''}>${head}${body}</div>`;
     }
 
     function svRender(kind) {
@@ -2243,6 +2254,12 @@
         el.classList.toggle('hidden', !vis);
         if (!vis) return;
         el.querySelector('.sv-num').textContent = `Q${++n}.`;
+        const noteBox = el.querySelector('.sv-note');
+        if (noteBox) {
+          const c = el.querySelector(`input[name="${kind}-${el.dataset.k}"]:checked`);
+          noteBox.classList.toggle('hidden', !c);
+          if (c) noteBox.querySelector('.sv-note-lbl').textContent = Number(c.value) >= 4 ? el.dataset.noteHi : el.dataset.noteLo;
+        }
         if (el.dataset.req === '1') {
           need++;
           if (svAnswered(kind, el)) { done++; el.classList.remove('sv-missing'); }
@@ -2279,6 +2296,8 @@
           return;
         }
         if (v !== null) answers[k] = v;
+        const note = el.querySelector('.sv-note textarea');
+        if (note && v !== null && note.value.trim()) answers[`${k}_note`] = note.value.trim();
       });
       return { answers, firstMissing };
     }
