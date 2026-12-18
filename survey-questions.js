@@ -133,66 +133,23 @@
       ]
     },
 
-    /* ====================== 내빈 ====================== */
+    /* ====================== 내빈 ======================
+     * 참여 유형(학부모 / 관내 교육공동체 일원)은 인적사항의 '구분'으로 받음
+     */
     visitor: {
       label: '내빈',
       desc: '내빈(학부모 · 관내 교육공동체 일원) 대상 만족도 조사',
       sections: [
         {
-          title: '전반적 만족도',
-          legend: SATISFY,
-          items: [
-            { k: 'overall', type: 'scale', q: '발표회에 전반적으로 만족하셨나요?' }
-          ]
-        },
-        {
-          title: '학생 탐구 · 발표 평가',
+          title: '설문 문항',
           legend: AGREE,
           items: [
-            { k: 'topic',      type: 'scale', q: '학생들의 탐구 주제가 흥미롭고 수준이 적절했다.' },
-            { k: 'explain',    type: 'scale', q: '학생들이 탐구 과정과 결과를 잘 설명했다.' },
-            { k: 'answer',     type: 'scale', q: '질문에 대한 학생들의 답변이 성실하고 논리적이었다.' },
-            { k: 'initiative', type: 'scale', q: '스스로 묻고 찾고 정리한 학생 주도성이 잘 드러났다.' }
-          ]
-        },
-        {
-          title: '프로그램별 만족도',
-          legend: SATISFY,
-          items: [
-            { k: 'p_booth',    type: 'scale_na', q: '전시 및 부스형 발표 (온책마루 · 체육관 · 홈베이스)' },
-            { k: 'p_screen',   type: 'scale_na', q: '영화 제작 프로젝트 작품 상영 (시청각실)' },
-            { k: 'p_studylab', type: 'scale_na', q: '학교별 대표 프레젠테이션 발표 (스터디랩)', show: 'studylab' }
-          ]
-        },
-        {
-          title: '대상별 문항',
-          legend: AGREE,
-          items: [
-            { k: 'parent_understand', type: 'scale', q: '학교 교육활동(학생 주도 프로젝트)을 더 잘 이해하게 되었다.', show: 'parent' },
-            { k: 'parent_empathy',    type: 'scale', q: '학교의 교육 방향에 공감하게 되었다.', show: 'parent' },
-            { k: 'parent_talk',       type: 'scale', q: '자녀의 탐구 활동에 관심을 갖고 대화하는 계기가 되었다.', show: 'parent' },
-            { k: 'comm_share',   type: 'scale', q: '다른 학교의 탐구 관점과 방법을 공유하는 기회가 되었다.', show: 'community' },
-            { k: 'comm_apply',   type: 'scale', q: '우리 학교(기관)에 적용해 볼 만한 사례를 얻었다.', show: 'community' },
-            { k: 'comm_culture', type: 'scale', q: '이러한 학교 간 학술 교류가 지역 탐구 문화 확산에 도움이 된다.', show: 'community' }
-          ]
-        },
-        {
-          title: '행사 운영',
-          legend: SATISFY,
-          items: [
-            { k: 'o_notice',   type: 'scale',    q: '사전 안내 (리플릿 · 홈페이지 · 신청 절차)' },
-            { k: 'o_register', type: 'scale',    q: '내빈 등록 및 현장 안내' },
-            { k: 'o_venue',    type: 'scale',    q: '장소 및 동선 (공간 배치 · 이동 편의)' },
-            { k: 'o_stamp',    type: 'scale_na', q: '스탬프 투어 운영' }
-          ]
-        },
-        {
-          title: '의견',
-          items: [
-            { k: 'w_best',    type: 'text',   q: '가장 인상 깊었던 부스나 발표와 그 이유를 적어 주세요.' },
-            { k: 'w_cheer',   type: 'text',   q: '학생들에게 해주고 싶은 격려나 조언을 남겨 주세요. (학생들에게 전달될 수 있어요)' },
-            { k: 'w_improve', type: 'text',   q: '개선이 필요한 점을 적어 주세요.' },
-            { k: 'revisit',   type: 'choice', q: '앞으로도 이런 발표회에 참여하고 싶으신가요?', opts: REVISIT }
+            { k: 'selfdirected', type: 'scale', q: '이번 프로젝트는 학생 스스로 질문하고 탐구하는 자기주도학습 역량 강화에 도움이 되었다.' },
+            { k: 'career',       type: 'scale', q: '교과와 진로를 연계한 탐구 활동은 학생의 진로·학업설계 역량 강화에 도움이 되었다.' },
+            { k: 'gap',          type: 'scale', q: '지역 단위 학술주제탐구 프로젝트는 학교 간 심화 학습 기회 격차 해소에 도움이 되었다.' },
+            { k: 'exchange',     type: 'scale', q: '학교 간 학술 발표·전시 및 질의응답을 통해 다양한 배움과 성장의 기회를 얻을 수 있었다.' },
+            { k: 'overall',      type: 'scale', q: '이번 학생주도 학술주제탐구 프로젝트 발표회에 전반적으로 만족한다.' },
+            { k: 'expand',       type: 'scale', q: '학생주도 학술주제탐구 프로젝트가 앞으로도 지속·확대되기를 희망한다.' }
           ]
         }
       ]

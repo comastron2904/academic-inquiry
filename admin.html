@@ -432,7 +432,7 @@
           stat('응답 수', unit(n, '명'), 'text-slate-900') +
           stat('전반적 만족도', unit(fmt2(itemAvg(rows, 'overall').avg), '/ 5'), 'text-rose-500') +
           stat('만족 비율 (4·5점)', pct((r) => r.overall >= 4), 'text-amber-500') +
-          stat("재참여 의향 '예'", pct((r) => (r.answers || {}).revisit === '예'), 'text-blue-600');
+          stat('지속·확대 희망 (4·5점)', pct((r) => Number((r.answers || {}).expand) >= 4), 'text-blue-600');
       } else if (svKind === 'viewer') {
         $('sv-stats').innerHTML =
           stat('응답 수', unit(n, '명'), 'text-slate-900') +
@@ -473,7 +473,7 @@
         <th class="${th}">${svKind === 'visitor' ? '성함 · 연락처' : '학번 · 이름'}</th>
         <th class="${th}">${svKind === 'visitor' ? '구분' : svKind === 'student' ? '부스' : '학년'}</th>
         ${sections.map((sec) => `<th class="${th} text-center" title="${esc(sec.title)}">${esc(sec.title.replace(' 자기 성찰', '').replace('만족도', '').trim())}</th>`).join('')}
-        <th class="${th} text-center">${svKind === 'viewer' ? '발표 의향' : '재참여'}</th><th class="${th} text-center">상세</th><th class="${th} text-center">삭제</th></tr>`;
+        <th class="${th} text-center">${svKind === 'viewer' ? '발표 의향' : svKind === 'visitor' ? '지속·확대' : '재참여'}</th><th class="${th} text-center">상세</th><th class="${th} text-center">삭제</th></tr>`;
 
       const cols = 7 + sections.length;
       $('sv-rows').innerHTML = rows.map((r, i) => {
@@ -502,7 +502,7 @@
               const v = keys.map((k) => Number(a[k])).filter((x) => x >= 1 && x <= 5);
               return `<td class="px-3 py-3 text-center font-mono-tech font-bold text-slate-700">${v.length ? (v.reduce((p, c) => p + c, 0) / v.length).toFixed(1) : '-'}</td>`;
             }).join('')}
-            <td class="px-3 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc((svKind === 'viewer' ? a.presenter : a.revisit) || '-')}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc((svKind === 'viewer' ? a.presenter : svKind === 'visitor' ? a.expand : a.revisit) || '-')}</td>
             <td class="px-3 py-3 text-center"><button onclick="toggleSvDetail(${Number(r.id)})" class="px-2.5 py-1 rounded-full border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-50">보기</button></td>
             <td class="px-3 py-3 text-center">
               <button onclick="removeSurvey(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">

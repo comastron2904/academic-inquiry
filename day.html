@@ -1585,10 +1585,6 @@
               <label for="sv-phone" class="text-xs font-bold text-slate-700 block mb-1.5">연락처 <span class="text-rose-500">*</span></label>
               <input id="sv-phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="font-mono-tech w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
             </div>
-            <div>
-              <span class="text-xs font-bold text-slate-700 block mb-1.5">관람 방식 <span class="text-rose-500">*</span></span>
-              <div class="grid grid-cols-2 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="sv-studylab" value="yes" class="sr-only peer" /><span class="sv-pill">스터디랩 참관</span></label><label class="cursor-pointer"><input type="radio" name="sv-studylab" value="no" class="sr-only peer" /><span class="sv-pill">자유 관람</span></label></div>
-            </div>
           </div>
           <button type="button" onclick="forgetVisitor()" class="mt-2 text-[11px] text-slate-400 hover:text-rose-500 underline underline-offset-2 cursor-pointer">이 기기에 저장된 내 정보 지우기</button>
         </section>
@@ -2319,13 +2315,12 @@
       }
       if (typeof v.studylab === 'boolean') setRadio('sv-studylab', v.studylab ? 'yes' : 'no');
       const community = v.role === '관내 교육공동체 일원';
-      const parts = [v.name, community ? '교육공동체 일원' : v.role, community ? [v.position, v.org].filter(Boolean).join(' · ') : '',
-        typeof v.studylab === 'boolean' ? (v.studylab ? '스터디랩 참관' : '자유 관람') : ''];
+      const parts = [v.name, community ? '교육공동체 일원' : v.role, community ? [v.position, v.org].filter(Boolean).join(' · ') : ''];
       document.getElementById('sv-summary-text').textContent = parts.filter(Boolean).join(' · ');
       document.getElementById('sv-summary-phone').textContent = v.phone;
       hint.classList.add('hidden');
       // 예전 신청 정보에 관람 방식이 없으면 입력칸을 열어 직접 고르게 함
-      showSurveyFields(typeof v.studylab !== 'boolean');
+      showSurveyFields(false);
     }
 
     /* ---------- 참여 학생 인적사항: 학번으로 부스 찾기 ---------- */
@@ -2423,7 +2418,9 @@
         const community = role === '관내 교육공동체 일원';
         const posPick = getRadio('sv-position');
         const position = posPick === '기타' ? val('sv-position-etc') : posPick;
-        const org = val('sv-org'), phone = val('sv-phone'), studylab = getRadio('sv-studylab');
+        const org = val('sv-org'), phone = val('sv-phone');
+        const saved = loadVisitor();
+        const studylab = !!(saved && saved.phone === phone && saved.studylab === true);   // 관람 신청 때 고른 관람 방식 (없으면 자유 관람)
         const needInfo = (msg) => { showSurveyFields(true); return fail(msg, document.getElementById('sv-fields')); };
         if (!name) return needInfo('성함을 입력해 주세요.');
         if (!role) return needInfo('구분을 선택해 주세요.');
@@ -2431,11 +2428,10 @@
         if (community && !position) return needInfo('기타 직급을 입력해 주세요.');
         if (community && !org) return needInfo('소속을 입력해 주세요.');
         if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone)) return needInfo('연락처를 올바르게 입력해 주세요. (예: 010-1234-5678)');
-        if (!studylab) return needInfo('관람 방식(스터디랩 참관 / 자유 관람)을 선택해 주세요.');
         const { answers, firstMissing } = svCollect('visitor');
         if (firstMissing) return fail('응답하지 않은 필수 문항이 있어요. (빨간 표시)', firstMissing);
         row = { name, role, position: community ? position : null, org: community ? org : null, phone,
-                studylab: studylab === 'yes', overall: answers.overall, answers };
+                studylab, overall: answers.overall, answers };
       }
 
       if (!document.getElementById(`${kind}-consent`).checked) return fail('개인정보 수집·이용에 동의해 주세요.');
