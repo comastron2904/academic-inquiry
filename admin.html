@@ -161,8 +161,9 @@
         </div>
 
         <div class="inline-flex p-1 rounded-full bg-amber-50 border border-amber-100">
-          <button id="svk-visitor" onclick="setSvKind('visitor')" class="svk px-4 py-1.5 rounded-full text-sm font-bold transition">참관자</button>
-          <button id="svk-student" onclick="setSvKind('student')" class="svk px-4 py-1.5 rounded-full text-sm font-bold transition">참여 학생</button>
+          <button id="svk-student" onclick="setSvKind('student')" class="svk px-4 py-1.5 rounded-full text-sm font-bold transition">발표 참여 학생</button>
+          <button id="svk-viewer" onclick="setSvKind('viewer')" class="svk px-4 py-1.5 rounded-full text-sm font-bold transition">관람 학생</button>
+          <button id="svk-visitor" onclick="setSvKind('visitor')" class="svk px-4 py-1.5 rounded-full text-sm font-bold transition">내빈</button>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="sv-stats"></div>
@@ -378,30 +379,26 @@
     }
 
     /* ---------- 만족도 조사 (문항: survey-questions.js) ---------- */
-    let svKind = 'visitor';
-    const svData = { visitor: [], student: [] };
+    let svKind = 'student';
+    const svData = { visitor: [], student: [], viewer: [] };
+    const SV_TABLE = { visitor: 'visitor_surveys', student: 'student_surveys', viewer: 'viewer_surveys' };
     const SVDEF = window.SURVEY_DEF || {};
     const svItems = (kind) => (SVDEF[kind] ? SVDEF[kind].sections.flatMap((sec) => sec.items.map((it) => ({ ...it, section: sec.title }))) : []);
     const isScale = (it) => it.type === 'scale' || it.type === 'scale_na';
 
     function setSvKind(k) {
       svKind = k;
-      $('svk-visitor').classList.toggle('on', k === 'visitor');
-      $('svk-student').classList.toggle('on', k === 'student');
+      ['visitor', 'student', 'viewer'].forEach((x) => $(`svk-${x}`).classList.toggle('on', k === x));
       renderSurveys();
     }
 
     async function loadSurveys() {
-      const [v, st] = await Promise.all([
-        sb.from('visitor_surveys').select('*').order('created_at', { ascending: false }).range(0, 9999),
-        sb.from('student_surveys').select('*').order('created_at', { ascending: false }).range(0, 9999)
-      ]);
-      if (v.error || st.error) {
-        console.error(v.error || st.error);
-        toast('만족도 조사를 불러오지 못했습니다. (migration_04_surveys_v2.sql 실행 여부 확인)');
-      }
-      svData.visitor = v.data || [];
-      svData.student = st.data || [];
+      const kinds = ['visitor', 'student', 'viewer'];
+      const res = await Promise.all(kinds.map((k) => sb.from(SV_TABLE[k]).select('*').order('created_at', { ascending: false }).range(0, 9999)));
+      res.forEach((r, i) => {
+        if (r.error) { console.error(r.error); toast(`${SVDEF[kinds[i]].label} 결과를 불러오지 못했습니다. (supabase SQL 실행 여부 확인)`); }
+        svData[kinds[i]] = r.data || [];
+      });
       setSvKind(svKind);
     }
 
@@ -436,6 +433,12 @@
           stat('전반적 만족도', unit(fmt2(itemAvg(rows, 'overall').avg), '/ 5'), 'text-rose-500') +
           stat('만족 비율 (4·5점)', pct((r) => r.overall >= 4), 'text-amber-500') +
           stat("재참여 의향 '예'", pct((r) => (r.answers || {}).revisit === '예'), 'text-blue-600');
+      } else if (svKind === 'viewer') {
+        $('sv-stats').innerHTML =
+          stat('응답 수', unit(n, '명'), 'text-slate-900') +
+          stat('전반적 만족도', unit(fmt2(itemAvg(rows, 'overall').avg), '/ 5'), 'text-rose-500') +
+          stat('만족 비율 (4·5점)', pct((r) => r.overall >= 4), 'text-amber-500') +
+          stat("발표자 참여 의향 '예'", pct((r) => (r.answers || {}).presenter === '예'), 'text-violet-600');
       } else {
         const sec = (t) => def.sections.find((x) => x.title === t);
         $('sv-stats').innerHTML =
@@ -468,9 +471,9 @@
       $('sv-head').innerHTML = `<tr class="text-left">
         <th class="${th} w-10 text-center">No</th><th class="${th}">응답 일시</th>
         <th class="${th}">${svKind === 'visitor' ? '성함 · 연락처' : '학번 · 이름'}</th>
-        <th class="${th}">${svKind === 'visitor' ? '구분' : '부스'}</th>
+        <th class="${th}">${svKind === 'visitor' ? '구분' : svKind === 'student' ? '부스' : '학년'}</th>
         ${sections.map((sec) => `<th class="${th} text-center" title="${esc(sec.title)}">${esc(sec.title.replace(' 자기 성찰', '').replace('만족도', '').trim())}</th>`).join('')}
-        <th class="${th} text-center">재참여</th><th class="${th} text-center">상세</th><th class="${th} text-center">삭제</th></tr>`;
+        <th class="${th} text-center">${svKind === 'viewer' ? '발표 의향' : '재참여'}</th><th class="${th} text-center">상세</th><th class="${th} text-center">삭제</th></tr>`;
 
       const cols = 7 + sections.length;
       $('sv-rows').innerHTML = rows.map((r, i) => {
@@ -480,6 +483,8 @@
           : `<span class="font-mono-tech text-xs text-blue-700">${esc(r.student_id)}</span> ${esc(r.name)}`;
         const grp = svKind === 'visitor'
           ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${ROLE_COLORS[r.role] || ''}">${esc(r.role === '관내 교육공동체 일원' ? '교육공동체' : r.role)}</span>${r.studylab ? '<span class="ml-1 px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">스터디랩</span>' : ''}${r.org ? `<span class="block text-[11px] text-slate-400 mt-0.5">${esc([r.position, r.org].filter(Boolean).join(' · '))}</span>` : ''}`
+          : svKind === 'viewer'
+          ? `<span class="text-xs font-bold text-slate-700">${esc(String(r.student_id || '').charAt(0))}학년</span>`
           : `<span class="text-xs font-bold text-slate-700">${esc(r.venue)}</span>${r.topic ? `<span class="block text-[11px] text-slate-400 max-w-[220px] truncate" title="${esc(r.topic)}">${esc(r.topic)}</span>` : ''}`;
         const detail = svItems(svKind).filter((it) => a[it.k] !== undefined).map((it) => {
           const v = a[it.k];
@@ -497,7 +502,7 @@
               const v = keys.map((k) => Number(a[k])).filter((x) => x >= 1 && x <= 5);
               return `<td class="px-3 py-3 text-center font-mono-tech font-bold text-slate-700">${v.length ? (v.reduce((p, c) => p + c, 0) / v.length).toFixed(1) : '-'}</td>`;
             }).join('')}
-            <td class="px-3 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc(a.revisit || '-')}</td>
+            <td class="px-3 py-3 text-center whitespace-nowrap text-xs font-bold text-slate-600">${esc((svKind === 'viewer' ? a.presenter : a.revisit) || '-')}</td>
             <td class="px-3 py-3 text-center"><button onclick="toggleSvDetail(${Number(r.id)})" class="px-2.5 py-1 rounded-full border border-amber-200 text-xs font-bold text-amber-700 hover:bg-amber-50">보기</button></td>
             <td class="px-3 py-3 text-center">
               <button onclick="removeSurvey(${Number(r.id)})" aria-label="삭제" class="w-8 h-8 rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 inline-flex items-center justify-center transition">
@@ -516,7 +521,7 @@
     async function removeSurvey(id) {
       const t = svData[svKind].find((r) => r.id === id);
       if (!t || !confirm(`${t.name}님의 응답을 삭제할까요?`)) return;
-      const { error } = await sb.from(svKind === 'visitor' ? 'visitor_surveys' : 'student_surveys').delete().eq('id', id);
+      const { error } = await sb.from(SV_TABLE[svKind]).delete().eq('id', id);
       if (error) return toast('삭제하지 못했습니다.');
       svData[svKind] = svData[svKind].filter((r) => r.id !== id);
       renderSurveys();
@@ -530,6 +535,8 @@
       const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const base = svKind === 'visitor'
         ? [['응답 일시', (r) => fmt(r.created_at)], ['성함', (r) => r.name], ['구분', (r) => r.role], ['직급', (r) => r.position], ['소속', (r) => r.org], ['연락처', (r) => r.phone], ['관람 방식', (r) => (r.studylab ? '스터디랩 참관' : '자유 관람')]]
+        : svKind === 'viewer'
+        ? [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => r.name]]
         : [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => r.name], ['장소', (r) => r.venue], ['탐구 주제', (r) => r.topic]];
       const head = [...base.map((b) => b[0]), ...items.map((it) => `[${it.section}] ${it.q}`)];
       const body = rows.map((r) => [
@@ -539,7 +546,7 @@
       const csv = '﻿' + [head.map(c).join(','), ...body].join('\r\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      a.download = `만족도조사_${svKind === 'visitor' ? '참관자' : '참여학생'}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `만족도조사_${({ visitor: '내빈', student: '발표참여학생', viewer: '관람학생' })[svKind]}_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(a.href);
     }

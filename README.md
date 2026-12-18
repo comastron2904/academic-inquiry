@@ -14,6 +14,7 @@
 | `supabase/migration_01_add_position.sql` | 직급 칸 추가 (schema.sql을 이미 실행한 경우에만) |
 | `supabase/migration_04_surveys_v2.sql` | 만족도 조사(참여 학생·참관자) 테이블 추가 (schema.sql을 이미 실행한 경우에만) |
 | `survey-questions.js` | 만족도 조사 문항 정의 (이 파일만 고치면 문항이 바뀜) |
+| `supabase/migration_06_viewer_surveys.sql` | 관람 학생 만족도 조사 테이블 추가 (schema.sql을 이미 실행한 경우에만) |
 | `supabase/fix_all.sql` | 신청이 안 될 때 한 번에 맞추기 (여러 번 실행해도 안전) |
 | `supabase/migration_02_add_studylab.sql` | 스터디랩 참관 여부 칸 추가 (schema.sql을 이미 실행한 경우에만) |
 | `leaflet.pdf` | 참가 안내 리플릿 다운로드 파일 |
@@ -65,8 +66,9 @@ window.APP_CONFIG = {
 | `/floor-map` | 공간 배치도 확대 팝업 |
 | `/goal/1` ~ `/goal/4` | 추진 목적 상세 팝업 |
 | `/survey` | 만족도 조사 대상 선택 |
-| `/survey/student` | 참여 학생 성찰 설문 |
-| `/survey/visitor` | 참관자 만족도 조사 |
+| `/survey/student` | 발표 참여 학생 성찰 |
+| `/survey/viewer` | 관람 학생 만족도 조사 |
+| `/survey/visitor` | 내빈 만족도 조사 |
 | `/admin` | 운영자 신청자 목록 |
 
 없는 주소로 들어오면 홈으로 이동합니다. 주소를 추가하려면 `vercel.json`의 `rewrites`와 `index.html`의 `render()`를 함께 수정하세요.
@@ -100,7 +102,7 @@ delete from public.applicants;
 | `network` | 주소 오타 또는 Supabase 프로젝트 일시정지 | `config.js` 주소 확인, 대시보드에서 프로젝트 Restore |
 
 ## 만족도 조사
-- **대상:** `/survey`에서 참여 학생 / 참관자를 고릅니다. QR은 `/survey/student`, `/survey/visitor`로 바로 연결해도 됩니다.
+- **대상 3종:** 발표 참여 학생(성찰) `/survey/student` · 관람 학생(행사 만족도) `/survey/viewer` · 내빈 `/survey/visitor`. 당일 사이트에서는 `/day/survey/...` 주소입니다.
 - **문항 수정:** `survey-questions.js`만 고치면 신청 페이지와 운영자 화면에 함께 반영됩니다. 응답은 `answers`(jsonb)에 저장되어 DB 수정이 필요 없습니다. 단, 응답을 받기 시작한 뒤에는 문항의 `k`(저장 키)를 바꾸지 마세요.
 - **참여 학생:** 학번을 입력하면 부스(장소·주제)가 자동으로 연결됩니다. 학번당 1회 제출됩니다.
 - **참관자:** 관람 신청을 한 기기에는 성함·구분·직급·소속·연락처·관람 방식이 자동으로 채워집니다. 구분(학부모 / 교육공동체)과 스터디랩 참관 여부에 따라 문항이 달라집니다. 연락처당 1회 제출됩니다.
@@ -108,7 +110,7 @@ delete from public.applicants;
   1. `index.html`의 `SURVEY_OPEN_AT = null` 을 `'2026-12-21T16:00:00+09:00'` 처럼 바꿉니다. 그 전에는 버튼이 숨고, `/survey`로 들어와도 홈으로 안내됩니다.
   2. DB에서도 막으려면 `migration_04_surveys_v2.sql`의 정책 주석을 참고해 시각 조건을 추가합니다.
 - **미리보기:** 공개 시각을 정한 뒤에도 주소 끝에 `?survey-preview`를 붙이면 화면을 볼 수 있습니다.
-- **결과 확인:** `/admin` → "만족도 조사" 탭 → 참관자 / 참여 학생. 문항별 평균, 응답별 상세(서술형 포함), CSV를 볼 수 있습니다.
+- **결과 확인:** `/admin` → "만족도 조사" 탭 → 발표 참여 학생 / 관람 학생 / 내빈. 문항별 평균, 응답별 상세(서술형 포함), CSV를 볼 수 있습니다.
 
 ## 행사 당일 안내 사이트 (/day)
 - `day.html`은 당일 안내용 사이트입니다. 섹션 5개로 구성되어 있고 각각 주소가 있습니다.

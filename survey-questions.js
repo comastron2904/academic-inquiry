@@ -16,9 +16,9 @@
   const REVISIT = ['예', '잘 모르겠음', '아니오'];
 
   window.SURVEY_DEF = {
-    /* ====================== 참여 학생 ====================== */
+    /* ====================== 발표 참여 학생 (성찰) ====================== */
     student: {
-      label: '참여 학생',
+      label: '발표 참여 학생',
       desc: '탐구 과정과 발표를 스스로 돌아보는 성찰 설문',
       sections: [
         {
@@ -78,10 +78,65 @@
       ]
     },
 
-    /* ====================== 참관자 ====================== */
+    /* ====================== 관람 학생 (행사 만족도) ====================== */
+    viewer: {
+      label: '관람 학생',
+      desc: '발표를 관람한 학생 대상 행사 만족도 조사',
+      sections: [
+        {
+          title: '전반적 만족도',
+          legend: SATISFY,
+          items: [
+            { k: 'overall', type: 'scale', q: '이번 발표회 관람에 전반적으로 만족했나요?' }
+          ]
+        },
+        {
+          title: '관람 경험',
+          legend: AGREE,
+          items: [
+            { k: 'interest',   type: 'scale', q: '다양한 탐구 주제를 접할 수 있어 흥미로웠다.' },
+            { k: 'understand', type: 'scale', q: '발표 학생들의 설명이 이해하기 쉬웠다.' },
+            { k: 'engage',     type: 'scale', q: '부스에서 질문하거나 의견을 나누는 데 적극적으로 참여했다.' },
+            { k: 'method',     type: 'scale', q: '탐구 주제를 정하는 방법이나 자료를 활용하는 방법에 대해 배운 점이 있다.' },
+            { k: 'career',     type: 'scale', q: '나의 관심 분야나 진로를 생각해 보는 데 도움이 되었다.' },
+            { k: 'motivation', type: 'scale', q: '나도 관심 있는 주제로 탐구해 보고 싶어졌다.' }
+          ]
+        },
+        {
+          title: '프로그램별 만족도',
+          legend: SATISFY,
+          items: [
+            { k: 'p_booth',    type: 'scale_na', q: '전시 및 부스형 발표 (온책마루 · 체육관 · 홈베이스)' },
+            { k: 'p_screen',   type: 'scale_na', q: '영화 제작 프로젝트 작품 상영 (시청각실)' },
+            { k: 'p_studylab', type: 'scale_na', q: '학교별 대표 프레젠테이션 발표 (스터디랩)' }
+          ]
+        },
+        {
+          title: '행사 운영',
+          legend: SATISFY,
+          items: [
+            { k: 'o_time',  type: 'scale',    q: '관람 시간 (학년별 관람 시간 배정)' },
+            { k: 'o_venue', type: 'scale',    q: '장소 및 동선 (공간 배치 · 이동 편의)' },
+            { k: 'o_stamp', type: 'scale_na', q: '스탬프 투어 운영' }
+          ]
+        },
+        {
+          title: '의견',
+          items: [
+            { k: 'w_best',    type: 'text',   q: '가장 인상 깊었던 부스나 발표와 그 이유를 적어 주세요.' },
+            { k: 'w_cheer',   type: 'text',   q: '발표한 친구·선배에게 하고 싶은 말이나 질문을 남겨 주세요.' },
+            { k: 'w_topic',   type: 'text',   q: '내가 탐구해 보고 싶은 주제가 있다면 적어 주세요.' },
+            { k: 'w_improve', type: 'text',   q: '개선이 필요한 점을 적어 주세요.' },
+            { k: 'presenter', type: 'choice', q: '다음 발표회에는 발표자로 참여해 보고 싶나요?', opts: REVISIT }
+          ]
+        }
+      ]
+    },
+
+    /* ====================== 내빈 ====================== */
     visitor: {
-      label: '참관자',
-      desc: '학부모 · 관내 교육공동체 일원 대상 만족도 조사',
+      label: '내빈',
+      desc: '내빈(학부모 · 관내 교육공동체 일원) 대상 만족도 조사',
       sections: [
         {
           title: '전반적 만족도',
