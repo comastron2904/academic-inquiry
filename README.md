@@ -7,6 +7,7 @@
 | 파일 | 설명 |
 |---|---|
 | `index.html` | 메인 페이지 (행사 안내 / 프로젝트 부스 / 관람 신청) |
+| `day.html` | 행사 당일(12/21) 안내 사이트 — 본 사이트 복사본, `/day` 주소 |
 | `admin.html` | 운영자 전용 신청자 목록 (`/admin` 주소로 접속) |
 | `config.js` | Supabase 주소와 anon key 입력 |
 | `supabase/schema.sql` | DB 테이블과 보안 규칙 (처음 한 번만 실행) |
@@ -108,3 +109,11 @@ delete from public.applicants;
   2. DB에서도 막으려면 `migration_04_surveys_v2.sql`의 정책 주석을 참고해 시각 조건을 추가합니다.
 - **미리보기:** 공개 시각을 정한 뒤에도 주소 끝에 `?survey-preview`를 붙이면 화면을 볼 수 있습니다.
 - **결과 확인:** `/admin` → "만족도 조사" 탭 → 참관자 / 참여 학생. 문항별 평균, 응답별 상세(서술형 포함), CSV를 볼 수 있습니다.
+
+## 행사 당일 안내 사이트 (/day)
+- `day.html`은 본 사이트(`index.html`)의 복사본입니다. 당일 안내용으로 자유롭게 고치세요. 주소는 `/day`, `/day/booth`, `/day/survey` …처럼 앞에 `/day`가 붙습니다.
+- **자동 이동:** 2026-12-21 00:00 ~ 23:59에는 원래 주소로 들어오면 당일 사이트의 같은 화면으로 이동합니다. (`/` → `/day`, `/booth/gym` → `/day/booth/gym`, `/apply` → `/day/apply`)
+- **운영자 화면** `/admin`은 이동하지 않습니다.
+- **당일에 원래 사이트 확인:** 주소 끝에 `?stay`를 붙이세요. (예: `https://example.vercel.app/?stay`) 그 브라우저 창에서는 계속 원래 사이트가 보입니다.
+- **날짜 바꾸기:** `index.html` 맨 위 `DAY-REDIRECT` 부분의 `DAY_FROM`, `DAY_TO`를 수정합니다. 자동 이동을 없애려면 그 `<script>` 블록을 지우면 됩니다.
+- `day.html`을 고칠 때 `ROUTE_BASE = '/day'` 줄은 그대로 두세요. (주소 처리에 필요)

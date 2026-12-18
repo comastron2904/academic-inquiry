@@ -36,6 +36,10 @@
     {
       "source": "/survey/:type",
       "destination": "/"
+    },
+    {
+      "source": "/day/:path*",
+      "destination": "/day"
     }
   ],
   "headers": [
