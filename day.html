@@ -347,6 +347,12 @@
     .lc-progress.run { animation:lcProgress var(--lc-ms,6000ms) linear forwards; }
     @keyframes lcProgress { from { width:0; } to { width:100%; } }
     .lc-img { transition:opacity .25s ease; }
+    .sec-toc { display:flex; align-items:center; gap:5px; white-space:nowrap; overflow-x:auto; scrollbar-width:none; font-size:11.5px; font-weight:700; margin-bottom:2px; max-width:calc(100vw - 7rem); }
+    .sec-toc::-webkit-scrollbar { display:none; }
+    .sec-toc-link { color:#94A3B8; cursor:pointer; transition:color .15s; }
+    .sec-toc-link:hover { color:#2563EB; }
+    .sec-toc-cur { color:#0891B2; font-weight:800; }
+    .sec-toc-sep { color:#CBD5E1; font-weight:600; }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -503,7 +509,7 @@
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="compass" class="w-5 h-5"></i></span>
           <div>
-            <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 uppercase block">01 // OVERVIEW & PURPOSE</span>
+            <nav class="sec-toc" aria-label="섹션 목차"><span class="sec-toc-cur" aria-current="page">01 행사 개요·취지</span><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('greeting')" class="sec-toc-link">02 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('place')" class="sec-toc-link">03 장소 안내</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('topics')" class="sec-toc-link">04 발표 주제</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey')" class="sec-toc-link">05 만족도 조사</button></nav>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 개요 및 행사 취지</h2>
           </div>
         </div>
@@ -559,7 +565,10 @@
             </div>
 
             <!-- 추진 목적: 줄글 목록 -->
-            <ol id="goal-list" class="goal-area space-y-3.5 sm:space-y-4"></ol>
+            <div id="goal-list" class="space-y-3 text-[14px] sm:text-[15px] leading-[1.85] text-slate-600 break-keep">
+              <p>본 행사는 학생들이 스스로 만들어 낸 질문과 깊이 있는 탐구의 성과를 공유하고, 발표와 질의응답을 통해 자신의 사고 과정을 돌아보며 한층 더 성장할 수 있도록 마련한 자리입니다.</p>
+              <p>학교의 경계를 넘어 서로의 배움을 나누고, 교육공동체가 함께 학생 주도적 탐구 문화를 만들어 가는 뜻깊은 시간이 되기를 바랍니다.</p>
+            </div>
           </div>
         </div>
 
@@ -733,7 +742,7 @@
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="message-square-quote" class="w-5 h-5"></i></span>
           <div>
-            <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 uppercase block">02 // GREETING</span>
+            <nav class="sec-toc" aria-label="섹션 목차"><button type="button" onclick="go('overview')" class="sec-toc-link">01 행사 개요·취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><span class="sec-toc-cur" aria-current="page">02 인사말씀</span><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('place')" class="sec-toc-link">03 장소 안내</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('topics')" class="sec-toc-link">04 발표 주제</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey')" class="sec-toc-link">05 만족도 조사</button></nav>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 주최 인사말씀</h2>
           </div>
         </div>
@@ -792,7 +801,7 @@
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="map" class="w-5 h-5"></i></span>
           <div>
-            <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 uppercase block">03 // PLACE</span>
+            <nav class="sec-toc" aria-label="섹션 목차"><button type="button" onclick="go('overview')" class="sec-toc-link">01 행사 개요·취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('greeting')" class="sec-toc-link">02 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><span class="sec-toc-cur" aria-current="page">03 장소 안내</span><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('topics')" class="sec-toc-link">04 발표 주제</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey')" class="sec-toc-link">05 만족도 조사</button></nav>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">장소 안내</h2>
           </div>
         </div>
@@ -1017,7 +1026,7 @@
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="layout-grid" class="w-5 h-5"></i></span>
           <div>
-            <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 uppercase block">04 // RESEARCH TOPICS</span>
+            <nav class="sec-toc" aria-label="섹션 목차"><button type="button" onclick="go('overview')" class="sec-toc-link">01 행사 개요·취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('greeting')" class="sec-toc-link">02 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('place')" class="sec-toc-link">03 장소 안내</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><span class="sec-toc-cur" aria-current="page">04 발표 주제</span><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey')" class="sec-toc-link">05 만족도 조사</button></nav>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">발표 주제 리스트</h2>
           </div>
         </div>
@@ -1052,7 +1061,7 @@
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="star" class="w-5 h-5"></i></span>
           <div>
-            <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-600 uppercase block">05 // SURVEY</span>
+            <nav class="sec-toc" aria-label="섹션 목차"><button type="button" onclick="go('overview')" class="sec-toc-link">01 행사 개요·취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('greeting')" class="sec-toc-link">02 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('place')" class="sec-toc-link">03 장소 안내</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('topics')" class="sec-toc-link">04 발표 주제</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><span class="sec-toc-cur" aria-current="page">05 만족도 조사</span></nav>
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">만족도 조사</h2>
           </div>
         </div>
@@ -1813,6 +1822,10 @@
       const viewChanged = view !== currentView;
       document.body.dataset.mview = view;
       switchTab(view === 'home' ? 'overview' : view);
+      document.querySelectorAll('.sec-toc').forEach((nav) => {   // 좁은 화면: 현재 섹션이 보이도록 목차 가로 스크롤
+        const cur = nav.querySelector('.sec-toc-cur');
+        if (cur && nav.offsetParent) nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.offsetLeft - 24);
+      });
       if (view === 'topics') selectFilter(venue);
       if (viewChanged && currentView !== null) window.scrollTo(0, isMobile() ? 0 : Math.min(window.scrollY, document.querySelector('header.hero-aurora-surface').offsetHeight));
 
@@ -2751,7 +2764,6 @@
     function resumeLayout() { layoutAuto = true; showLayout(LAYOUT_ORDER[(LAYOUT_ORDER.indexOf(layoutCur) + 1) % LAYOUT_ORDER.length]); startLayoutTimer(); }
     showLayout('gym');
     startLayoutTimer();
-    renderGoalList();
     selectFilter('all');
     // 404 페이지나 다른 경로로 넘어온 경우(?route=apply, #/apply)도 원래 주소로 복원
     updateSurveyButtons();
