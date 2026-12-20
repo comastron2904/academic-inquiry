@@ -1678,8 +1678,7 @@
       img.alt = MAP_TITLE[key];
       t.textContent = MAP_TITLE[key];
       t.classList.remove('hidden');
-      // 휴대폰에서는 글씨가 작은 배치도를 처음부터 확대해서 보여줌
-      setMapZoom(isMobile() && key !== 'guest');
+      setMapZoom(false);   // 처음엔 화면에 맞춰 보여주고, 확대 버튼·두 번 누르기로 키움
     }
     function setMapZoom(on) {
       const img = document.getElementById('map-modal-img');
