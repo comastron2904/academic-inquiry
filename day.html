@@ -1001,29 +1001,29 @@
             
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">만족도 조사</h2>
           </div>
-          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="go('survey/student')" class="sec-toc-link">발표 참여 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/viewer')" class="sec-toc-link">관람 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/visitor')" class="sec-toc-link">내빈</button></nav>
+          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="go('survey/visitor')" class="sec-toc-link">내빈 행사 만족도 설문</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/viewer')" class="sec-toc-link">관람 학생 대상 행사 만족도 설문</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/student')" class="sec-toc-link">운영 참여학생 대상 만족도 설문</button></nav>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs">여러분의 의견이 다음 발표회를 더 좋게 만듭니다.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-        <button type="button" onclick="go('survey/student')" class="sv-choice group text-left glass-white-card rounded-3xl p-4 sm:p-6 cursor-pointer flex flex-col">
-          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md mb-3.5"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
-          <span class="block text-lg font-extrabold text-slate-900">발표 참여 학생</span>
-          <span class="block flex-1 text-sm text-slate-500 mt-1.5 leading-relaxed">부스 · 발표에 참여한 학생을 위한 성찰 설문입니다. 탐구 과정과 발표를 스스로 돌아보세요.</span>
-          <span class="self-start inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-sm font-bold transition">성찰 시작 <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+        <button type="button" onclick="go('survey/visitor')" class="sv-choice group text-left glass-white-card rounded-3xl p-4 sm:p-6 cursor-pointer flex flex-col">
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md mb-3.5"><i data-lucide="users" class="w-5 h-5"></i></span>
+          <span class="block text-lg font-extrabold text-slate-900">내빈 행사 만족도 설문</span>
+          <span class="block flex-1 text-sm text-slate-500 mt-1.5 leading-relaxed">학부모 · 관내 교육공동체 일원을 위한 만족도 조사입니다. 관람 신청 정보가 자동으로 채워져요.</span>
+          <span class="self-start inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-sm font-bold transition">설문 시작 <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
         </button>
         <button type="button" onclick="go('survey/viewer')" class="sv-choice group text-left glass-white-card rounded-3xl p-4 sm:p-6 cursor-pointer flex flex-col">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white flex items-center justify-center shadow-md mb-3.5"><i data-lucide="eye" class="w-5 h-5"></i></span>
-          <span class="block text-lg font-extrabold text-slate-900">관람 학생</span>
+          <span class="block text-lg font-extrabold text-slate-900">관람 학생 대상 행사 만족도 설문</span>
           <span class="block flex-1 text-sm text-slate-500 mt-1.5 leading-relaxed">발표를 관람한 학생을 위한 행사 만족도 조사입니다. 인상 깊었던 탐구와 느낀 점을 들려주세요.</span>
-          <span class="self-start inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-sm font-bold transition">만족도 조사 시작 <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+          <span class="self-start inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-sm font-bold transition">설문 시작 <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
         </button>
-        <button type="button" onclick="go('survey/visitor')" class="sv-choice group text-left glass-white-card rounded-3xl p-4 sm:p-6 cursor-pointer flex flex-col">
-          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md mb-3.5"><i data-lucide="users" class="w-5 h-5"></i></span>
-          <span class="block text-lg font-extrabold text-slate-900">내빈</span>
-          <span class="block flex-1 text-sm text-slate-500 mt-1.5 leading-relaxed">학부모 · 관내 교육공동체 일원을 위한 만족도 조사입니다. 관람 신청 정보가 자동으로 채워져요.</span>
-          <span class="self-start inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-sm font-bold transition">만족도 조사 시작 <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+        <button type="button" onclick="go('survey/student')" class="sv-choice group text-left glass-white-card rounded-3xl p-4 sm:p-6 cursor-pointer flex flex-col">
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md mb-3.5"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
+          <span class="block text-lg font-extrabold text-slate-900">운영 참여학생 대상 만족도 설문</span>
+          <span class="block flex-1 text-sm text-slate-500 mt-1.5 leading-relaxed">부스 · 발표 운영에 참여한 학생을 위한 설문입니다. 탐구 과정과 발표를 스스로 돌아보세요.</span>
+          <span class="self-start inline-flex items-center gap-1.5 mt-4 px-4 py-2 rounded-full bg-slate-900 group-hover:bg-rose-500 text-white text-sm font-bold transition">설문 시작 <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
         </button>
       </div>
       <p class="text-xs text-slate-400 text-center">학생은 학번당, 내빈은 연락처당 한 번 제출할 수 있어요.</p>
@@ -1444,27 +1444,27 @@
 
       <!-- 대상 선택 -->
       <div id="sv-pane-choose" class="overflow-y-auto p-5 sm:p-6 bg-gradient-to-b from-amber-50/40 to-white">
-        <p class="text-sm font-bold text-slate-700 mb-1">어떤 분이신가요?</p>
-        <p class="text-xs text-slate-500 mb-4">대상에 맞는 설문으로 안내해 드려요.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <button type="button" onclick="go('survey/student')" class="group text-left rounded-2xl border-2 border-transparent bg-white hover:border-rose-200 shadow-sm hover:shadow-md p-4 sm:p-5 transition cursor-pointer">
-            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md mb-2.5"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
-            <span class="block text-[15px] font-extrabold text-slate-900">발표 참여 학생</span>
-            <span class="block text-xs text-slate-500 mt-1 leading-snug">부스·발표에 참여한 학생 — 탐구 과정과 발표를 돌아보는 성찰</span>
+          <button type="button" onclick="go('survey/visitor')" class="group text-left rounded-2xl border-2 border-transparent bg-white hover:border-rose-200 shadow-sm hover:shadow-md p-4 sm:p-5 transition cursor-pointer">
+            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md mb-2.5"><i data-lucide="users" class="w-5 h-5"></i></span>
+            <span class="block text-[15px] font-extrabold text-slate-900">내빈 행사 만족도 설문</span>
+            <span class="block text-xs text-slate-500 mt-1 leading-snug">학부모 · 관내 교육공동체 일원 — 행사 만족도 조사</span>
             <span class="inline-flex items-center gap-1 mt-2.5 text-xs font-bold text-rose-500 group-hover:translate-x-0.5 transition">시작하기 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
           </button>
           <button type="button" onclick="go('survey/viewer')" class="group text-left rounded-2xl border-2 border-transparent bg-white hover:border-rose-200 shadow-sm hover:shadow-md p-4 sm:p-5 transition cursor-pointer">
             <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-500 text-white flex items-center justify-center shadow-md mb-2.5"><i data-lucide="eye" class="w-5 h-5"></i></span>
-            <span class="block text-[15px] font-extrabold text-slate-900">관람 학생</span>
+            <span class="block text-[15px] font-extrabold text-slate-900">관람 학생 대상 행사 만족도 설문</span>
             <span class="block text-xs text-slate-500 mt-1 leading-snug">발표를 관람한 학생 — 행사 만족도 조사</span>
             <span class="inline-flex items-center gap-1 mt-2.5 text-xs font-bold text-rose-500 group-hover:translate-x-0.5 transition">시작하기 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
           </button>
-          <button type="button" onclick="go('survey/visitor')" class="group text-left rounded-2xl border-2 border-transparent bg-white hover:border-rose-200 shadow-sm hover:shadow-md p-4 sm:p-5 transition cursor-pointer">
-            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 text-white flex items-center justify-center shadow-md mb-2.5"><i data-lucide="users" class="w-5 h-5"></i></span>
-            <span class="block text-[15px] font-extrabold text-slate-900">내빈</span>
-            <span class="block text-xs text-slate-500 mt-1 leading-snug">학부모 · 관내 교육공동체 일원 — 행사 만족도 조사</span>
+          <button type="button" onclick="go('survey/student')" class="group text-left rounded-2xl border-2 border-transparent bg-white hover:border-rose-200 shadow-sm hover:shadow-md p-4 sm:p-5 transition cursor-pointer">
+            <span class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md mb-2.5"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
+            <span class="block text-[15px] font-extrabold text-slate-900">운영 참여학생 대상 만족도 설문</span>
+            <span class="block text-xs text-slate-500 mt-1 leading-snug">부스·발표 운영에 참여한 학생 — 탐구 과정과 발표 돌아보기</span>
             <span class="inline-flex items-center gap-1 mt-2.5 text-xs font-bold text-rose-500 group-hover:translate-x-0.5 transition">시작하기 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
           </button>
+        <p class="text-sm font-bold text-slate-700 mb-1">어떤 분이신가요?</p>
+        <p class="text-xs text-slate-500 mb-4">대상에 맞는 설문으로 안내해 드려요.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         </div>
       </div>
 
@@ -1748,7 +1748,7 @@
         view = 'survey';
         if (sub === 'student' || sub === 'viewer' || sub === 'visitor') {
           popup = 'survey-modal'; surveyPane = sub;
-          title = ({ student: '발표 참여 학생 성찰 · ', viewer: '관람 학생 만족도 조사 · ', visitor: '내빈 만족도 조사 · ' })[sub] + SITE_TITLE;
+          title = ({ student: '운영 참여학생 대상 만족도 설문 · ', viewer: '관람 학생 대상 행사 만족도 설문 · ', visitor: '내빈 행사 만족도 설문 · ' })[sub] + SITE_TITLE;
         }
       }
       else if (head === 'floor-map') {
@@ -2410,7 +2410,7 @@
         const el = document.getElementById(p === 'choose' ? 'sv-pane-choose' : `sv-form-${p}`);
         el.classList.toggle('hidden', p !== pane);
       });
-      const T = { choose: ['SURVEY', '발표회 만족도 조사'], student: ['STUDENT REFLECTION', '발표 참여 학생 성찰'], viewer: ['VIEWER SURVEY', '관람 학생 만족도 조사'], visitor: ['GUEST SURVEY', '내빈 만족도 조사'] }[pane];
+      const T = { choose: ['SURVEY', '발표회 만족도 조사'], student: ['STUDENT SURVEY', '운영 참여학생 대상 만족도 설문'], viewer: ['VIEWER SURVEY', '관람 학생 대상 행사 만족도 설문'], visitor: ['GUEST SURVEY', '내빈 행사 만족도 설문'] }[pane];
       document.getElementById('survey-kicker').textContent = T[0];
       document.getElementById('survey-title').textContent = T[1];
 
