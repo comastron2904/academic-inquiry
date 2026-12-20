@@ -310,8 +310,8 @@
       /* 상단 고정 탭이 섹션 이동을 맡으므로 히어로 안 섹션 버튼은 숨김 */
       header.hero-aurora-surface nav[aria-label="섹션 선택"] { display: none; }
       /* 섹션 제목 아이콘 작게 */
-      [role="tabpanel"] > div:first-child span.w-11 { width: 2.25rem; height: 2.25rem; border-radius: .9rem; }
-      [role="tabpanel"] > div:first-child h2 { font-size: 1.15rem; }
+      [role="tabpanel"] > nav.sec-toc + div span.w-11 { width: 2.25rem; height: 2.25rem; border-radius: .9rem; }
+      [role="tabpanel"] > nav.sec-toc + div h2 { font-size: 1.15rem; }
       /* 만족도 조사 카드: 가로형으로 촘촘하게 */
       .sv-choice { display: grid; grid-template-columns: auto 1fr auto; column-gap: .85rem; align-items: center; }
       .sv-choice > span:nth-child(1) { grid-row: span 2; margin-bottom: 0; }
@@ -347,12 +347,12 @@
     .lc-progress.run { animation:lcProgress var(--lc-ms,6000ms) linear forwards; }
     @keyframes lcProgress { from { width:0; } to { width:100%; } }
     .lc-img { transition:opacity .25s ease; }
-    .sec-toc { display:flex; flex-wrap:wrap; align-items:center; gap:1px 5px; font-size:11.5px; font-weight:700; margin-bottom:3px; }
-    .sec-toc-link { white-space:nowrap; }
-    .sec-toc::-webkit-scrollbar { display:none; }
-    .sec-toc-link { color:#64748B; cursor:pointer; transition:color .15s; }
-    .sec-toc-link:hover { color:#2563EB; }
-    .sec-toc-sep { color:#CBD5E1; font-weight:600; }
+    .sec-toc { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    [role="tabpanel"] > .sec-toc + div { margin-top:12px !important; }
+    .sec-toc-link { white-space:nowrap; font-size:12.5px; font-weight:700; color:#475569; padding:4px 10px; border-radius:9999px; background:rgba(255,255,255,.85); border:1px solid #DBEAFE; cursor:pointer; transition:all .15s; }
+    .sec-toc-link:hover { color:#1D4ED8; border-color:#93C5FD; background:#EFF6FF; }
+    .sec-toc-sep { color:#94A3B8; font-size:12.5px; font-weight:800; }
+    @media (min-width:640px) { .sec-toc-link, .sec-toc-sep { font-size:14px; } .sec-toc-link { padding:5px 13px; } }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -505,18 +505,42 @@
          [1] 행사 개요 및 행사 취지
          ============================================================ -->
     <section id="panel-overview" role="tabpanel" aria-labelledby="tab-btn-overview" class="panel-animate space-y-5">
+      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-ov-purpose')" class="sec-toc-link">행사 취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-info')" class="sec-toc-link">행사 개요</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-schedule')" class="sec-toc-link">운영 일정</button></nav>
       <div class="flex items-end justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="compass" class="w-5 h-5"></i></span>
           <div>
-            <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-ov-info')" class="sec-toc-link">행사 개요</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-purpose')" class="sec-toc-link">행사 취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-schedule')" class="sec-toc-link">운영 일정</button></nav>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 개요 및 행사 취지</h2>
+            
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 취지 및 행사 개요</h2>
           </div>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs">학생 주도 학술주제탐구의 과정과 성과를 나누는 자리입니다.</p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        <!-- 행사 취지 -->
+        <div id="sub-ov-purpose" class="lg:col-span-7 glass-white-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+                <div>
+                  <span class="font-mono-tech text-[10px] font-bold tracking-widest text-cyan-600 uppercase block">PURPOSE</span>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">행사 취지</h2>
+                </div>
+              </div>
+            </div>
+
+            <!-- 추진 목적: 줄글 목록 -->
+            <div id="goal-list" class="space-y-3 text-[14px] sm:text-[15px] leading-[1.85] text-slate-600 break-keep">
+              <p>본 행사는 학생들이 스스로 만들어 낸 질문과 깊이 있는 탐구의 성과를 공유하고, 발표와 질의응답을 통해 자신의 사고 과정을 돌아보며 한층 더 성장할 수 있도록 마련한 자리입니다.</p>
+              <p>학교의 경계를 넘어 서로의 배움을 나누고, 교육공동체가 함께 학생 주도적 탐구 문화를 만들어 가는 뜻깊은 시간이 되기를 바랍니다.</p>
+            </div>
+          </div>
+        </div>
+        <!-- 행사 개요 -->
         <div id="sub-ov-info" class="lg:col-span-5 glass-white-card rounded-3xl p-4 sm:p-5 flex flex-col">
         <div class="flex items-center gap-2.5 mb-3">
           <span class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center"><i data-lucide="info" class="w-4 h-4"></i></span>
@@ -549,28 +573,6 @@
         </div>
       </div>
 
-        <!-- 행사 취지 (추진 목적 회전) -->
-        <div id="sub-ov-purpose" class="lg:col-span-7 glass-white-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center gap-2.5">
-                <span class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/80 text-blue-600 flex items-center justify-center">
-                  <i data-lucide="layers" class="w-4 h-4"></i>
-                </span>
-                <div>
-                  <span class="font-mono-tech text-[10px] font-bold tracking-widest text-cyan-600 uppercase block">PURPOSE</span>
-                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">행사 취지</h2>
-                </div>
-              </div>
-            </div>
-
-            <!-- 추진 목적: 줄글 목록 -->
-            <div id="goal-list" class="space-y-3 text-[14px] sm:text-[15px] leading-[1.85] text-slate-600 break-keep">
-              <p>본 행사는 학생들이 스스로 만들어 낸 질문과 깊이 있는 탐구의 성과를 공유하고, 발표와 질의응답을 통해 자신의 사고 과정을 돌아보며 한층 더 성장할 수 있도록 마련한 자리입니다.</p>
-              <p>학교의 경계를 넘어 서로의 배움을 나누고, 교육공동체가 함께 학생 주도적 탐구 문화를 만들어 가는 뜻깊은 시간이 되기를 바랍니다.</p>
-            </div>
-          </div>
-        </div>
 
       </div>
       <div id="sub-ov-schedule" class="glass-white-card rounded-3xl p-5 sm:p-8 ">
@@ -738,11 +740,12 @@
          [2] 행사 주최 인사말씀  — [ ] 안의 내용을 실제 인사말로 바꿔 주세요
          ============================================================ -->
     <section id="panel-greeting" role="tabpanel" aria-labelledby="tab-btn-greeting" class="panel-animate hidden space-y-6">
+      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-gr-edu')" class="sec-toc-link">교육장 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-gr-principal')" class="sec-toc-link">교장 인사말씀</button></nav>
       <div class="flex items-end justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="message-square-quote" class="w-5 h-5"></i></span>
           <div>
-            <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-gr-edu')" class="sec-toc-link">교육장 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-gr-principal')" class="sec-toc-link">교장 인사말씀</button></nav>
+            
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 주최 인사말씀</h2>
           </div>
         </div>
@@ -797,11 +800,12 @@
          [3] 장소 안내
          ============================================================ -->
     <section id="panel-place" role="tabpanel" aria-labelledby="tab-btn-place" class="panel-animate hidden space-y-6">
+      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-pl-guest')" class="sec-toc-link">내빈 등록 안내도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-hall')" class="sec-toc-link">행사장 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-layout')" class="sec-toc-link">행사장별 부스 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-venue')" class="sec-toc-link">행사장별 운영 내용</button></nav>
       <div class="flex items-end justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="map" class="w-5 h-5"></i></span>
           <div>
-            <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-pl-guest')" class="sec-toc-link">내빈 등록 안내도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-layout')" class="sec-toc-link">행사장별 부스 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-way-pc','sub-pl-way')" class="sec-toc-link">오시는 길</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-venue')" class="sec-toc-link">행사장별 운영 내용</button></nav>
+            
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">장소 안내</h2>
           </div>
         </div>
@@ -825,34 +829,19 @@
               </button>
               <p class="mt-2 text-[12px] text-slate-500 leading-relaxed">정문으로 들어와 <b class="text-slate-700">오른쪽</b>으로 이동 → 1층 야외 <b class="text-rose-600">온담실</b>에서 등록 · 주차는 운동장</p>
 
-              <!-- 오시는 길 (PC 전용) -->
-              <div id="sub-pl-way-pc" class="hidden md:block mt-6">
+              <!-- 행사장 배치도 -->
+              <div id="sub-pl-hall" class="mt-6">
                 <div class="flex items-center justify-between mb-2.5">
                   <p class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                    <i data-lucide="navigation" class="w-4 h-4 text-cyan-600"></i> 오시는 길
+                    <i data-lucide="building-2" class="w-4 h-4 text-indigo-500"></i> 행사장 배치도
                   </p>
-                  <span class="text-[11px] font-semibold text-slate-400">경기도 안성시 공도읍 공도5로 37</span>
+                  <span class="text-[11px] font-semibold text-slate-400"><span class="hidden sm:inline">클릭하면 확대</span><span class="sm:hidden text-blue-600">눌러서 크게 보기 ›</span></span>
                 </div>
-                <div class="rounded-2xl h-[250px] overflow-hidden border border-blue-100 bg-blue-50/40 relative">
-                  <iframe title="경기창조고등학교 위치 지도"
-                    src="https://maps.google.com/maps?q=%EA%B2%BD%EA%B8%B0%EC%B0%BD%EC%A1%B0%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90&hl=ko&z=16&output=embed"
-                    class="absolute inset-0 w-full h-full" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-                </div>
-                <div class="mt-2.5 rounded-2xl px-4 py-3 bg-cyan-50/70 border border-cyan-100 flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-400 text-white flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-4 h-4"></i></span>
-                    <div class="min-w-0">
-                      <p class="text-sm font-bold text-slate-900">경기창조고등학교</p>
-                      <p class="text-xs font-semibold text-cyan-700">안성맞춤 스터디랩 등</p>
-                    </div>
-                  </div>
-                  <div class="flex gap-1.5">
-                    <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EC%B0%BD%EC%A1%B0%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90" target="_blank" rel="noopener"
-                      class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-cyan-200 text-[11px] font-bold text-slate-700 hover:text-blue-600 hover:border-blue-300 transition">네이버 지도 <i data-lucide="external-link" class="w-3 h-3"></i></a>
-                    <a href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EC%B0%BD%EC%A1%B0%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90" target="_blank" rel="noopener"
-                      class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-cyan-200 text-[11px] font-bold text-slate-700 hover:text-blue-600 hover:border-blue-300 transition">카카오맵 <i data-lucide="external-link" class="w-3 h-3"></i></a>
-                  </div>
-                </div>
+                <button type="button" onclick="go('floor-map/hall')" aria-label="행사장 배치도 크게 보기"
+                  class="block w-full rounded-2xl overflow-hidden border border-blue-100 bg-white cursor-zoom-in">
+                  <img src="/img/hall-map.webp" alt="행사장 배치도: 2층 체육관·홈베이스·스터디랩, 1층 시청각실·온책마루" class="w-full h-auto block" loading="lazy" />
+                </button>
+                <p class="mt-2 text-[12px] text-slate-500 leading-relaxed">2층 <b class="text-slate-700">체육관 · 홈베이스 · 스터디랩</b>, 1층 <b class="text-slate-700">시청각실 · 온책마루</b> · 도장 5개 이상 모아 담임교사에게 제출</p>
               </div>
             </div>
 
@@ -964,69 +953,18 @@
         </div>
         </div>
       </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- 오시는 길 (휴대폰 · 태블릿: 따로 카드 / PC: 내빈 등록 안내도 아래에 표시) -->
-        <div id="sub-pl-way" class="md:hidden lg:col-span-12 glass-white-card rounded-3xl p-5 sm:p-8 flex flex-col">
-          <div class="flex items-center justify-between mb-5">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-cyan-50 border border-cyan-200/80 text-cyan-600 flex items-center justify-center">
-                <i data-lucide="map-pin" class="w-4 h-4"></i>
-              </span>
-              <div>
-                <span class="font-mono-tech text-[10px] font-bold tracking-widest text-blue-600 uppercase block">LOCATION</span>
-                <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">오시는 길</h2>
-              </div>
-            </div>
-          </div>
-
-          <!-- 지도 (경기창조고등학교) -->
-          <div class="rounded-2xl flex-1 min-h-[240px] overflow-hidden border border-blue-100 bg-blue-50/40 relative">
-            <iframe
-              title="경기창조고등학교 위치 지도"
-              src="https://maps.google.com/maps?q=%EA%B2%BD%EA%B8%B0%EC%B0%BD%EC%A1%B0%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90&hl=ko&z=16&output=embed"
-              class="absolute inset-0 w-full h-full"
-              style="border:0;"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen
-            ></iframe>
-          </div>
-
-          <!-- 장소 정보 -->
-          <div class="mt-4 rounded-2xl px-4 py-3.5 bg-cyan-50/70 border border-cyan-100 flex items-start gap-3">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-400 text-white flex items-center justify-center shrink-0">
-              <i data-lucide="building-2" class="w-4 h-4"></i>
-            </span>
-            <div>
-              <p class="text-sm font-bold text-slate-900">경기창조고등학교</p>
-              <p class="text-xs font-semibold text-cyan-700 mt-0.5">안성맞춤 스터디랩 등</p>
-              <p class="text-xs text-slate-500 mt-1">경기도 안성시 공도읍 공도5로 37</p>
-              <div class="flex flex-wrap gap-1.5 mt-2.5">
-                <a href="https://map.naver.com/p/search/%EA%B2%BD%EA%B8%B0%EC%B0%BD%EC%A1%B0%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90" target="_blank" rel="noopener"
-                  class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-cyan-200 text-[11px] font-bold text-slate-700 hover:text-blue-600 hover:border-blue-300 transition">
-                  네이버 지도 <i data-lucide="external-link" class="w-3 h-3"></i>
-                </a>
-                <a href="https://map.kakao.com/link/search/%EA%B2%BD%EA%B8%B0%EC%B0%BD%EC%A1%B0%EA%B3%A0%EB%93%B1%ED%95%99%EA%B5%90" target="_blank" rel="noopener"
-                  class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-cyan-200 text-[11px] font-bold text-slate-700 hover:text-blue-600 hover:border-blue-300 transition">
-                  카카오맵 <i data-lucide="external-link" class="w-3 h-3"></i>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
     </section>
 
     <!-- ============================================================
          [4] 발표 주제 리스트
          ============================================================ -->
     <section id="panel-topics" role="tabpanel" aria-labelledby="tab-btn-topics" class="panel-animate hidden space-y-6">
+      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subVenue('gym')" class="sec-toc-link">체육관</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('home')" class="sec-toc-link">홈베이스</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('book')" class="sec-toc-link">온책마루</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('av')" class="sec-toc-link">시청각실</button></nav>
       <div class="flex items-end justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="layout-grid" class="w-5 h-5"></i></span>
           <div>
-            <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subVenue('gym')" class="sec-toc-link">체육관</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('home')" class="sec-toc-link">홈베이스</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('book')" class="sec-toc-link">온책마루</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('av')" class="sec-toc-link">시청각실</button></nav>
+            
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">발표 주제 리스트</h2>
           </div>
         </div>
@@ -1057,11 +995,12 @@
          [5] 만족도 조사
          ============================================================ -->
     <section id="panel-survey" role="tabpanel" aria-labelledby="tab-btn-survey" class="panel-animate hidden space-y-6">
+      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="go('survey/student')" class="sec-toc-link">발표 참여 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/viewer')" class="sec-toc-link">관람 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/visitor')" class="sec-toc-link">내빈</button></nav>
       <div class="flex items-end justify-between gap-3">
         <div class="flex items-center gap-3">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="star" class="w-5 h-5"></i></span>
           <div>
-            <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="go('survey/student')" class="sec-toc-link">발표 참여 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/viewer')" class="sec-toc-link">관람 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/visitor')" class="sec-toc-link">내빈</button></nav>
+            
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">만족도 조사</h2>
           </div>
         </div>
@@ -1718,11 +1657,11 @@
     const POPUP_ROUTES = { 'apply': 'apply-modal', 'leaflet': 'leaflet-modal', 'floor-map': 'map-modal', 'goal': 'goal-modal', 'survey': 'survey-modal' };
     let currentRoute = null;
     let mapLayout = null;
-    const MAP_TITLE = { guest: '내빈 등록 안내도', gym: '체육관 부스 배치도', home: '홈베이스 부스 배치도', book: '온책마루 부스 배치도' };
+    const MAP_TITLE = { guest: '내빈 등록 안내도', hall: '행사장 배치도', gym: '체육관 부스 배치도', home: '홈베이스 부스 배치도', book: '온책마루 부스 배치도' };
     function setMapModal(key) {
       const img = document.getElementById('map-modal-img');
       const t = document.getElementById('map-modal-title');
-      img.src = key === 'guest' ? '/img/guest-map.webp' : LAYOUT_IMG[key];
+      img.src = key === 'guest' ? '/img/guest-map.webp' : key === 'hall' ? '/img/hall-map.webp' : LAYOUT_IMG[key];
       img.alt = MAP_TITLE[key];
       t.textContent = MAP_TITLE[key];
       t.classList.remove('hidden');
@@ -1815,8 +1754,8 @@
       }
       else if (head === 'floor-map') {
         popup = 'map-modal';
-        mapLayout = LAYOUT_IMG[sub] ? sub : 'guest';
-        view = mapLayout === 'guest' ? 'place' : (currentView === 'place' ? 'place' : 'topics');
+        mapLayout = LAYOUT_IMG[sub] ? sub : (sub === 'hall' ? 'hall' : 'guest');
+        view = !LAYOUT_IMG[mapLayout] ? 'place' : (currentView === 'place' ? 'place' : 'topics');
         title = MAP_TITLE[mapLayout] + ' · ' + SITE_TITLE;
       }
       else if (head === 'goal' && /^[1-4]$/.test(sub || '')) { view = 'overview'; popup = 'goal-modal'; goal = Number(sub) - 1; title = '추진 목적 · ' + SITE_TITLE; }
