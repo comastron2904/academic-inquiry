@@ -30,6 +30,10 @@
       "destination": "/"
     },
     {
+      "source": "/poster",
+      "destination": "/"
+    },
+    {
       "source": "/goal/:n",
       "destination": "/"
     },

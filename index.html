@@ -337,6 +337,40 @@
     .lc-img { transition:opacity .25s ease; }
     .map-modal-img.is-zoom { width:190%; max-width:none; }
     @media (min-width:640px) { .map-modal-img.is-zoom { width:170%; } }
+    /* ---------- 포스터 버튼 & 책 펼침 팝업 ---------- */
+    .poster-btn { background:linear-gradient(135deg,#FFF1F5,#fff); border:1px solid #FBCFE8; box-shadow:0 8px 20px -14px rgba(219,39,119,.55); transition:transform .15s, box-shadow .15s, border-color .15s; }
+    .poster-btn:hover { transform:translateY(-1px); border-color:#F472B6; box-shadow:0 12px 26px -14px rgba(219,39,119,.6); }
+    .poster-btn-thumb { position:relative; display:flex; width:62px; height:44px; flex-shrink:0; }
+    .poster-btn-thumb img { width:31px; height:44px; object-fit:cover; border:1px solid #F9A8D4; background:#fff; }
+    .poster-btn-thumb img:first-child { border-radius:4px 0 0 4px; transform:perspective(120px) rotateY(12deg); transform-origin:right; }
+    .poster-btn-thumb img:last-child { border-radius:0 4px 4px 0; transform:perspective(120px) rotateY(-12deg); transform-origin:left; }
+    #poster-modal { --book-h:min(84vh, 62vw); --book-w:calc(var(--book-h) * 1.412); }
+    .book { position:relative; display:flex; height:var(--book-h); width:var(--book-w); perspective:2200px; filter:drop-shadow(0 28px 40px rgba(0,0,0,.45)); }
+    .book-page { margin:0; flex:1; height:100%; background:#fff; overflow:hidden; position:relative; }
+    .book-page img { display:block; width:100%; height:100%; object-fit:contain; background:#fff; }
+    .book-left { border-radius:10px 2px 2px 10px; transform-origin:right center; }
+    .book-right { border-radius:2px 10px 10px 2px; transform-origin:left center; }
+    .book-left::after, .book-right::after { content:''; position:absolute; top:0; bottom:0; width:14%; pointer-events:none; }
+    .book-left::after { right:0; background:linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.16)); }
+    .book-right::after { left:0; background:linear-gradient(270deg, rgba(0,0,0,0), rgba(0,0,0,.18)); }
+    .book-spine { position:absolute; left:50%; top:-3px; bottom:-3px; width:6px; transform:translateX(-50%); border-radius:3px; background:linear-gradient(90deg,#9CA3AF,#E5E7EB 50%,#9CA3AF); }
+    #poster-modal.flex .book-left { animation:bookOpenL .7s cubic-bezier(.2,.8,.2,1) both; }
+    #poster-modal.flex .book-right { animation:bookOpenR .7s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes bookOpenL { from { transform:rotateY(80deg); opacity:.3; } to { transform:rotateY(0); opacity:1; } }
+    @keyframes bookOpenR { from { transform:rotateY(-80deg); opacity:.3; } to { transform:rotateY(0); opacity:1; } }
+    .book-dot { padding:6px 12px; border-radius:9999px; font-size:12px; font-weight:700; color:rgba(255,255,255,.75); background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); cursor:pointer; }
+    .book-dot[aria-current="true"] { color:#9D174D; background:#fff; border-color:#fff; }
+    @media (max-width:639px) {
+      #poster-modal { --book-h:min(74vh, calc((100vw - 24px) * 1.416)); --book-w:calc(var(--book-h) * .706); }
+      .book { perspective:1400px; }
+      .book-page { position:absolute; inset:0; border-radius:10px; transition:transform .45s cubic-bezier(.3,.7,.2,1), opacity .45s; backface-visibility:hidden; }
+      .book-left { transform-origin:left center; }
+      .book-right { transform-origin:left center; }
+      .book-left::after, .book-right::after, .book-spine { display:none; }
+      #poster-modal.flex .book-left, #poster-modal.flex .book-right { animation:none; }
+      .book[data-page="1"] .book-right { transform:rotateY(-12deg) translateX(30%); opacity:0; pointer-events:none; }
+      .book[data-page="2"] .book-left { transform:rotateY(-100deg); opacity:0; pointer-events:none; }
+    }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -1392,6 +1426,29 @@
   </div>
 
   <!-- ==================== 9. 공간 배치도 확대 팝업 ==================== -->
+  <!-- 〈입학식〉 포스터: 책 펼친 모양 팝업 -->
+  <div id="poster-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="〈입학식〉 작품 포스터">
+    <div class="book-wrap relative w-full flex flex-col items-center">
+      <div class="w-full flex items-center justify-between gap-3 mb-3 px-1" style="max-width:var(--book-w)">
+        <p class="text-white text-sm sm:text-base font-extrabold truncate">단편영화 〈입학식〉 <span class="font-semibold text-white/60">· 작품 포스터</span></p>
+        <button type="button" onclick="closeModal('poster-modal')" aria-label="닫기"
+          class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition cursor-pointer shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="book" class="book" data-page="1">
+        <figure class="book-page book-left"><img src="/img/poster-1.webp" alt="〈입학식〉 특별 상영 포스터" /></figure>
+        <figure class="book-page book-right"><img src="/img/poster-2.webp" alt="〈입학식〉 함께 만든 과정 포스터" /></figure>
+        <span class="book-spine" aria-hidden="true"></span>
+      </div>
+      <div class="book-nav sm:hidden mt-3 flex items-center gap-3">
+        <button type="button" onclick="bookGo(1)" class="book-dot" data-p="1">1쪽 · 특별 상영</button>
+        <button type="button" onclick="bookGo(2)" class="book-dot" data-p="2">2쪽 · 함께 만든 과정</button>
+      </div>
+      <p class="sm:hidden mt-2 text-[11px] text-white/60">옆으로 밀어서 넘길 수 있어요 · 그림을 누르면 원본 크기로 열려요</p>
+    </div>
+  </div>
+
   <div id="map-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="배치도 크게 보기">
     <div class="relative max-w-4xl w-full max-h-[94vh] sm:max-h-[92vh] flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl panel-animate">
       <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-blue-100/80 shrink-0">
@@ -1706,7 +1763,7 @@
     const ROUTE_BASE = '';   // 이 페이지의 주소 앞부분 (본 사이트: '' · 당일 사이트 day.html: '/day')
     const SITE_TITLE = '2026 학생주도 학술주제탐구 프로젝트';
     const VENUE_KEYS = ['gym', 'home', 'book', 'av'];
-    const POPUP_ROUTES = { 'apply': 'apply-modal', 'leaflet': 'leaflet-modal', 'floor-map': 'map-modal', 'goal': 'goal-modal', 'survey': 'survey-modal' };
+    const POPUP_ROUTES = { 'apply': 'apply-modal', 'leaflet': 'leaflet-modal', 'floor-map': 'map-modal', 'goal': 'goal-modal', 'survey': 'survey-modal', 'poster': 'poster-modal' };
     let currentRoute = null;
     let mapLayout = null;
     const MAP_TITLE = { guest: '내빈 등록 안내도', hall: '행사장 배치도', gym: '체육관 부스 배치도', home: '홈베이스 부스 배치도', book: '온책마루 부스 배치도', 'poster-1': '〈입학식〉 특별 상영 포스터', 'poster-2': '〈입학식〉 함께 만든 과정 포스터' };
@@ -1732,6 +1789,24 @@
       const center = () => { box.scrollLeft = 0; };
       if (img.complete) requestAnimationFrame(center); else img.onload = center;
     }
+    /* 〈입학식〉 포스터 책 팝업 */
+    function bookGo(n) {
+      const b = document.getElementById('book');
+      b.dataset.page = String(n);
+      document.querySelectorAll('.book-dot').forEach((d) => d.setAttribute('aria-current', String(d.dataset.p === String(n))));
+    }
+    function openBook() { bookGo(1); }
+    (() => {
+      const b = document.getElementById('book');
+      let x0 = null;
+      b.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      b.addEventListener('touchend', (e) => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 40) bookGo(dx < 0 ? 2 : 1);
+      });
+      b.querySelectorAll('img').forEach((im) => im.addEventListener('click', () => window.open(im.src, '_blank')));
+    })();
     function toggleMapZoom() { setMapZoom(!document.getElementById('map-modal-img').classList.contains('is-zoom')); }
     let currentView = null;
     let baseRoute = '';          // 팝업 뒤에 깔린 화면의 주소
@@ -1786,6 +1861,7 @@
       }
       else if (head === 'apply') { popup = 'apply-modal'; title = '관람 신청 · ' + SITE_TITLE; }
       else if (head === 'leaflet') { popup = 'leaflet-modal'; title = '참가 안내 리플릿 · ' + SITE_TITLE; }
+      else if (head === 'poster') { popup = 'poster-modal'; view = 'booth'; venue = 'av'; title = '〈입학식〉 작품 포스터 · ' + SITE_TITLE; }
       else if (head === 'survey') {
         if (!surveyIsOpen()) {
           // 열리기 전에는 홈으로 보내고 안내
@@ -1827,7 +1903,8 @@
       Object.values(POPUP_ROUTES).forEach((id) => { if (id !== popup) rawCloseModal(id); });
       if (popup === 'apply-modal' && document.getElementById('apply-modal').classList.contains('hidden')) openApplyModal();
       if (popup === 'map-modal') setMapModal(mapLayout);
-      if (popup === 'leaflet-modal' || popup === 'map-modal') openModal(popup);
+      if (popup === 'poster-modal') openBook();
+      if (popup === 'leaflet-modal' || popup === 'map-modal' || popup === 'poster-modal') openModal(popup);
       if (popup === 'survey-modal') openSurveyModal(surveyPane);
       if (popup === 'goal-modal') openGoalModal(goal);
 
@@ -1908,7 +1985,6 @@
 
     function screeningPanel() {
       const slots = [['1회차','15:05~15:25'],['2회차','15:30~15:50'],['3회차','16:05~16:25'],['4회차','16:30~16:50']];
-      const posters = [['poster-1', '특별 상영 포스터', '연출 의도 · 연출자 소개 · 상영 시간'], ['poster-2', '함께 만든 과정', '캐스팅부터 본 촬영까지 제작 여정']];
       return `
         <div class="glass-white-card rounded-2xl p-4 sm:p-6">
           <p class="text-[11px] sm:text-xs font-bold text-pink-600">청소년 합동 영화제작실습 프로젝트 · 특별 상영</p>
@@ -1923,19 +1999,14 @@
           </div>
           <p class="text-[11.5px] text-slate-500 mt-2.5">회차별 상영 시간에 맞춰 입·퇴장 · 작품 관람 후 퇴장 시 도장 부여</p>
 
-          <div class="mt-5 pt-4 border-t border-pink-100">
-            <p class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-3"><i data-lucide="image" class="w-4 h-4 text-pink-500"></i> 작품 포스터 <span class="text-[11px] font-semibold text-slate-400">· 누르면 크게 보기</span></p>
-            <div class="grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl">
-              ${posters.map(([k, t, d]) => `
-                <button type="button" onclick="go('floor-map/${k}')" class="group text-left cursor-zoom-in">
-                  <span class="block rounded-xl overflow-hidden border border-pink-100 bg-white shadow-sm group-hover:shadow-md group-hover:border-pink-300 transition">
-                    <img src="/img/${k}.webp" alt="〈입학식〉 ${t}" loading="lazy" class="block w-full aspect-[1400/1983] object-cover" />
-                  </span>
-                  <span class="block mt-2 text-[13px] font-extrabold text-slate-800">${t}</span>
-                  <span class="block text-[11px] text-slate-500 leading-snug">${d}</span>
-                </button>`).join('')}
-            </div>
-          </div>
+          <button type="button" onclick="go('poster')" class="poster-btn mt-4 w-full sm:w-auto inline-flex items-center gap-3 pl-2 pr-5 py-2 rounded-2xl text-left cursor-pointer">
+            <span class="poster-btn-thumb"><img src="/img/poster-1.webp" alt="" /><img src="/img/poster-2.webp" alt="" /></span>
+            <span class="min-w-0">
+              <span class="block text-[14px] font-extrabold text-slate-900">작품 포스터 보기</span>
+              <span class="block text-[11.5px] text-slate-500">특별 상영 · 함께 만든 과정 (2쪽)</span>
+            </span>
+            <i data-lucide="book-open" class="ml-auto sm:ml-3 w-5 h-5 text-pink-500 shrink-0"></i>
+          </button>
         </div>`;
     }
 
@@ -2584,14 +2655,14 @@
     }
 
     // 바깥 영역 클릭 / ESC 로 닫기
-    ['apply-modal', 'map-modal', 'leaflet-modal', 'survey-modal'].forEach((id) => {
+    ['apply-modal', 'map-modal', 'leaflet-modal', 'survey-modal', 'poster-modal'].forEach((id) => {
       document.getElementById(id).addEventListener('click', (e) => {
         if (e.target.id === id) closeModal(id);
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      ['apply-modal', 'map-modal', 'leaflet-modal', 'survey-modal'].forEach((id) => {
+      ['apply-modal', 'map-modal', 'leaflet-modal', 'survey-modal', 'poster-modal'].forEach((id) => {
         if (!document.getElementById(id).classList.contains('hidden')) closeModal(id);
       });
     });
@@ -2781,12 +2852,13 @@
       //   /booth/gym  → [홈] → 체육관 부스
       const route = readRoute();
       const head = route.split('/')[0];
-      const KNOWN = ['info', 'booth', 'apply', 'leaflet', 'floor-map', 'goal', 'survey'];
+      const KNOWN = ['info', 'booth', 'apply', 'leaflet', 'floor-map', 'goal', 'survey', 'poster'];
       if (!route || !KNOWN.includes(head)) return;
       const chain = [''];
       if (head === 'floor-map' && isPoster(route.split('/')[1])) chain.push('booth/av');
       else if (head === 'floor-map' && LAYOUT_IMG[route.split('/')[1]]) chain.push('booth');
       else if (head === 'floor-map' || head === 'goal') chain.push('info');
+      if (head === 'poster') chain.push('booth/av');
       history.replaceState({ inApp: true }, '', routeUrl(chain[0]));
       chain.slice(1).forEach((r) => history.pushState({ inApp: true }, '', routeUrl(r)));
       history.pushState({ inApp: true }, '', routeUrl(route));
