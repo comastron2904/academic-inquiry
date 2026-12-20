@@ -310,8 +310,8 @@
       /* 상단 고정 탭이 섹션 이동을 맡으므로 히어로 안 섹션 버튼은 숨김 */
       header.hero-aurora-surface nav[aria-label="섹션 선택"] { display: none; }
       /* 섹션 제목 아이콘 작게 */
-      [role="tabpanel"] > nav.sec-toc + div span.w-11 { width: 2.25rem; height: 2.25rem; border-radius: .9rem; }
-      [role="tabpanel"] > nav.sec-toc + div h2 { font-size: 1.15rem; }
+      [role="tabpanel"] > div:first-child span.w-11 { width: 2.25rem; height: 2.25rem; border-radius: .9rem; }
+      [role="tabpanel"] > div:first-child h2 { font-size: 1.15rem; }
       /* 만족도 조사 카드: 가로형으로 촘촘하게 */
       .sv-choice { display: grid; grid-template-columns: auto 1fr auto; column-gap: .85rem; align-items: center; }
       .sv-choice > span:nth-child(1) { grid-row: span 2; margin-bottom: 0; }
@@ -348,7 +348,6 @@
     @keyframes lcProgress { from { width:0; } to { width:100%; } }
     .lc-img { transition:opacity .25s ease; }
     .sec-toc { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-    [role="tabpanel"] > .sec-toc + div { margin-top:12px !important; }
     .sec-toc-link { white-space:nowrap; font-size:12.5px; font-weight:700; color:#475569; padding:4px 10px; border-radius:9999px; background:rgba(255,255,255,.85); border:1px solid #DBEAFE; cursor:pointer; transition:all .15s; }
     .sec-toc-link:hover { color:#1D4ED8; border-color:#93C5FD; background:#EFF6FF; }
     .sec-toc-sep { color:#94A3B8; font-size:12.5px; font-weight:800; }
@@ -505,14 +504,14 @@
          [1] 행사 개요 및 행사 취지
          ============================================================ -->
     <section id="panel-overview" role="tabpanel" aria-labelledby="tab-btn-overview" class="panel-animate space-y-5">
-      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-ov-purpose')" class="sec-toc-link">행사 취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-info')" class="sec-toc-link">행사 개요</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-schedule')" class="sec-toc-link">운영 일정</button></nav>
       <div class="flex items-end justify-between gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="compass" class="w-5 h-5"></i></span>
           <div>
             
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 취지 및 행사 개요</h2>
           </div>
+          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-ov-purpose')" class="sec-toc-link">행사 취지</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-info')" class="sec-toc-link">행사 개요</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-ov-schedule')" class="sec-toc-link">운영 일정</button></nav>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs">학생 주도 학술주제탐구의 과정과 성과를 나누는 자리입니다.</p>
       </div>
@@ -740,14 +739,14 @@
          [2] 행사 주최 인사말씀  — [ ] 안의 내용을 실제 인사말로 바꿔 주세요
          ============================================================ -->
     <section id="panel-greeting" role="tabpanel" aria-labelledby="tab-btn-greeting" class="panel-animate hidden space-y-6">
-      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-gr-edu')" class="sec-toc-link">교육장 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-gr-principal')" class="sec-toc-link">교장 인사말씀</button></nav>
       <div class="flex items-end justify-between gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="message-square-quote" class="w-5 h-5"></i></span>
           <div>
             
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">행사 주최 인사말씀</h2>
           </div>
+          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-gr-edu')" class="sec-toc-link">교육장 인사말씀</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-gr-principal')" class="sec-toc-link">학교장 인사말씀</button></nav>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs"></p>
       </div>
@@ -800,14 +799,14 @@
          [3] 장소 안내
          ============================================================ -->
     <section id="panel-place" role="tabpanel" aria-labelledby="tab-btn-place" class="panel-animate hidden space-y-6">
-      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-pl-guest')" class="sec-toc-link">내빈 등록 안내도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-hall')" class="sec-toc-link">행사장 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-layout')" class="sec-toc-link">행사장별 부스 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-venue')" class="sec-toc-link">행사장별 운영 내용</button></nav>
       <div class="flex items-end justify-between gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="map" class="w-5 h-5"></i></span>
           <div>
             
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">장소 안내</h2>
           </div>
+          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="subGo('sub-pl-guest')" class="sec-toc-link">내빈 등록 안내도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-hall')" class="sec-toc-link">행사장 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-layout')" class="sec-toc-link">행사장별 부스 배치도</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subGo('sub-pl-venue')" class="sec-toc-link">행사장별 운영 내용</button></nav>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs">행사장 위치와 공간 배치, 장소별 운영 내용을 확인하세요.</p>
       </div>
@@ -959,14 +958,14 @@
          [4] 발표 주제 리스트
          ============================================================ -->
     <section id="panel-topics" role="tabpanel" aria-labelledby="tab-btn-topics" class="panel-animate hidden space-y-6">
-      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="subVenue('gym')" class="sec-toc-link">체육관</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('home')" class="sec-toc-link">홈베이스</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('book')" class="sec-toc-link">온책마루</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('av')" class="sec-toc-link">시청각실</button></nav>
       <div class="flex items-end justify-between gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="layout-grid" class="w-5 h-5"></i></span>
           <div>
             
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">발표 주제 리스트</h2>
           </div>
+          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="subVenue('gym')" class="sec-toc-link">체육관</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('home')" class="sec-toc-link">홈베이스</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('book')" class="sec-toc-link">온책마루</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="subVenue('av')" class="sec-toc-link">시청각실</button></nav>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs">장소를 고르거나 주제 · 학교 · 이름 · 부스 번호로 찾아보세요.</p>
       </div>
@@ -995,14 +994,14 @@
          [5] 만족도 조사
          ============================================================ -->
     <section id="panel-survey" role="tabpanel" aria-labelledby="tab-btn-survey" class="panel-animate hidden space-y-6">
-      <nav class="sec-toc" aria-label="이 섹션 목차"><button type="button" onclick="go('survey/student')" class="sec-toc-link">발표 참여 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/viewer')" class="sec-toc-link">관람 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/visitor')" class="sec-toc-link">내빈</button></nav>
       <div class="flex items-end justify-between gap-3">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2.5">
           <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0"><i data-lucide="star" class="w-5 h-5"></i></span>
           <div>
             
             <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">만족도 조사</h2>
           </div>
+          <nav class="sec-toc sm:ml-2" aria-label="이 섹션 목차"><button type="button" onclick="go('survey/student')" class="sec-toc-link">발표 참여 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/viewer')" class="sec-toc-link">관람 학생</button><span class="sec-toc-sep" aria-hidden="true">&gt;</span><button type="button" onclick="go('survey/visitor')" class="sec-toc-link">내빈</button></nav>
         </div>
         <p class="hidden md:block text-xs text-slate-500 text-right max-w-xs">여러분의 의견이 다음 발표회를 더 좋게 만듭니다.</p>
       </div>
