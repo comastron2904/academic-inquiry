@@ -26,6 +26,10 @@
       "destination": "/"
     },
     {
+      "source": "/floor-map/:venue",
+      "destination": "/"
+    },
+    {
       "source": "/goal/:n",
       "destination": "/"
     },

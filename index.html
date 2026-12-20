@@ -324,6 +324,10 @@
     .sv-panel { overflow: clip; }
     #survey-modal label { position: relative; }
     .sv-item.sv-missing { box-shadow:0 0 0 2px #FDA4AF; border-radius:1rem; background:#FFF1F2; }
+    .layout-thumb { display:block; border-radius:14px; overflow:hidden; border:1px solid #DBEAFE; background:#fff; cursor:zoom-in; text-align:center; transition:border-color .15s, box-shadow .15s; }
+    .layout-thumb:hover { border-color:#93C5FD; box-shadow:0 6px 16px -8px rgba(37,99,235,.35); }
+    .layout-thumb img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; object-position:top; }
+    .layout-thumb span { display:block; padding:5px 0 6px; font-size:12px; font-weight:800; color:#1E293B; border-top:1px solid #EFF6FF; }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -744,6 +748,15 @@
                 <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i> 크게 보기
               </span>
             </button>
+            <div class="mt-3">
+              <p class="text-[12px] font-extrabold text-slate-700 mb-1.5 flex items-center gap-1"><i data-lucide="map" class="w-3.5 h-3.5 text-blue-500"></i> 행사장별 부스 배치도</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="go('floor-map/gym')" class="layout-thumb"><img src="/img/layout-gym.webp" alt="" loading="lazy" /><span>체육관</span></button>
+                <button type="button" onclick="go('floor-map/home')" class="layout-thumb"><img src="/img/layout-home.webp" alt="" loading="lazy" /><span>홈베이스</span></button>
+                <button type="button" onclick="go('floor-map/book')" class="layout-thumb"><img src="/img/layout-book.webp" alt="" loading="lazy" /><span>온책마루</span></button>
+              </div>
+            </div>
+            </div>
           </div>
 
           <!-- 운영 일정 -->
@@ -1000,14 +1013,14 @@
       <div class="glass-white-card rounded-3xl p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div class="grid grid-cols-[0.75fr_1fr_1.15fr_1.15fr_1.15fr] gap-0.5 p-1 rounded-2xl bg-blue-50/80 border border-blue-100 sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:p-0 sm:rounded-none sm:bg-transparent sm:border-0" id="filter-chips">
           <button type="button" data-venue="all" onclick="go('booth', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">전체</button>
-          <button type="button" data-venue="gym" onclick="go('booth/gym', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">체육관 <span class="hidden sm:inline opacity-70 font-medium">· 공학, 생명&amp;보건, 교육</span></button>
+          <button type="button" data-venue="gym" onclick="go('booth/gym', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">체육관 <span class="hidden sm:inline opacity-70 font-medium">· 공학, 생명과학, 교육</span></button>
           <button type="button" data-venue="home" onclick="go('booth/home', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">홈베이스 <span class="hidden sm:inline opacity-70 font-medium">· 인문, 예술</span></button>
-          <button type="button" data-venue="book" onclick="go('booth/book', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">온책마루 <span class="hidden sm:inline opacity-70 font-medium">· 사회, 역사, 경영</span></button>
+          <button type="button" data-venue="book" onclick="go('booth/book', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">온책마루 <span class="hidden sm:inline opacity-70 font-medium">· 경영, 사회, 역사</span></button>
           <button type="button" data-venue="av" onclick="go('booth/av', { replace: true })" class="filter-chip px-1 sm:px-4 py-2 rounded-xl sm:rounded-full text-[12.5px] sm:text-sm text-center whitespace-nowrap transition cursor-pointer">시청각실 <span class="hidden sm:inline opacity-70 font-medium">· 영화 제작 프로젝트 작품 상영</span></button>
         </div>
         <div class="relative w-full xl:w-72 shrink-0">
           <i data-lucide="search" class="w-4 h-4 text-blue-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="booth-search" type="search" placeholder="탐구 주제 · 학번 · 이름 검색" oninput="renderBooths()"
+          <input id="booth-search" type="search" placeholder="주제 · 학교 · 이름 · 부스 번호 검색" oninput="renderBooths()"
             class="w-full h-10 pl-10 pr-4 rounded-full border border-blue-200/80 bg-white/90 text-xs sm:text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
         </div>
       </div>
@@ -1356,13 +1369,14 @@
   </div>
 
   <!-- ==================== 9. 공간 배치도 확대 팝업 ==================== -->
-  <div id="map-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="공간 배치도 크게 보기">
+  <div id="map-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="공간 배치도 크게 보기">
     <div class="relative max-w-4xl w-full max-h-[92vh] overflow-auto rounded-3xl bg-white shadow-2xl panel-animate">
+      <p id="map-modal-title" class="hidden float-left px-4 sm:px-6 pt-5 pb-2 text-lg sm:text-xl font-extrabold text-slate-900"></p>
       <button type="button" onclick="closeModal('map-modal')" aria-label="닫기"
         class="sticky top-3 float-right mr-3 w-10 h-10 rounded-full bg-white/95 hover:bg-blue-50 border border-blue-100 flex items-center justify-center text-slate-600 hover:text-blue-600 shadow transition cursor-pointer z-10">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
-      <img id="map-modal-img" src="" alt="공간 배치도 확대" class="w-full h-auto block" />
+      <img id="map-modal-img" src="" alt="공간 배치도 확대" class="w-full h-auto block clear-both" />
     </div>
   </div>
 
@@ -1660,6 +1674,16 @@
     const VENUE_KEYS = ['gym', 'home', 'book', 'av'];
     const POPUP_ROUTES = { 'apply': 'apply-modal', 'leaflet': 'leaflet-modal', 'floor-map': 'map-modal', 'goal': 'goal-modal', 'survey': 'survey-modal' };
     let currentRoute = null;
+    let mapLayout = null;
+    function setMapModal(key) {
+      const img = document.getElementById('map-modal-img');
+      const t = document.getElementById('map-modal-title');
+      const v = key && VENUES.find((x) => x.key === key);
+      img.src = v ? LAYOUT_IMG[key] : document.getElementById('floor-map-img').src;
+      img.alt = v ? v.name + ' 부스 배치도' : '공간 배치도 확대';
+      t.textContent = v ? v.name + ' 부스 배치도' : '';
+      t.classList.toggle('hidden', !v);
+    }
     let currentView = null;
     let baseRoute = '';          // 팝업 뒤에 깔린 화면의 주소
     let popupPushed = false;     // 사이트 안에서 팝업을 열었는지 (닫을 때 뒤로가기 사용)
@@ -1724,7 +1748,13 @@
         surveyPane = (sub === 'student' || sub === 'viewer' || sub === 'visitor') ? sub : 'choose';
         title = ({ student: '발표 참여 학생 성찰 · ', viewer: '관람 학생 만족도 조사 · ', visitor: '내빈 만족도 조사 · ', choose: '만족도 조사 · ' })[surveyPane] + SITE_TITLE;
       }
-      else if (head === 'floor-map') { view = 'info'; popup = 'map-modal'; title = '공간 배치도 · ' + SITE_TITLE; }
+      else if (head === 'floor-map') {
+        popup = 'map-modal';
+        const lv = LAYOUT_IMG[sub] ? VENUES.find((x) => x.key === sub) : null;
+        mapLayout = lv ? sub : null;
+        view = lv ? (currentView === 'info' ? 'info' : 'booth') : 'info';
+        title = (lv ? lv.name + ' 부스 배치도' : '공간 배치도') + ' · ' + SITE_TITLE;
+      }
       else if (head === 'goal' && /^[1-4]$/.test(sub || '')) { view = 'info'; popup = 'goal-modal'; goal = Number(sub) - 1; title = '추진 목적 · ' + SITE_TITLE; }
       else {
         // 모르는 주소는 홈으로
@@ -1747,6 +1777,7 @@
       // 팝업 열고 닫기
       Object.values(POPUP_ROUTES).forEach((id) => { if (id !== popup) rawCloseModal(id); });
       if (popup === 'apply-modal' && document.getElementById('apply-modal').classList.contains('hidden')) openApplyModal();
+      if (popup === 'map-modal') setMapModal(mapLayout);
       if (popup === 'leaflet-modal' || popup === 'map-modal') openModal(popup);
       if (popup === 'survey-modal') openSurveyModal(surveyPane);
       if (popup === 'goal-modal') openGoalModal(goal);
@@ -1776,12 +1807,13 @@
      * 프로젝트 부스 (장소별 분류 · 검색)
      * ============================================================ */
     const VENUES = [
-      { key: 'gym',  name: '체육관',   floor: '2F', fields: '공학, 생명&보건, 교육', icon: 'dumbbell',  color: '#2563EB' },
+      { key: 'gym',  name: '체육관',   floor: '2F', fields: '공학, 생명과학, 교육', icon: 'dumbbell',  color: '#2563EB' },
       { key: 'home', name: '홈베이스', floor: '2F', fields: '인문, 예술',            icon: 'home',      color: '#7C3AED' },
-      { key: 'book', name: '온책마루', floor: '1F', fields: '사회, 역사, 경영',      icon: 'book-open', color: '#0891B2' },
+      { key: 'book', name: '온책마루', floor: '1F', fields: '경영, 사회, 역사',      icon: 'book-open', color: '#0891B2' },
       { key: 'av',   name: '시청각실', floor: '1F', fields: '영화 제작 프로젝트 작품 상영', icon: 'clapperboard', color: '#DB2777' }
     ];
-    const BOOTHS = [{"v": "book", "t": "장애인의 자기낙인 형성 과정과 심화·완화 조건 탐구", "id": "21031", "n": "정○나"}, {"v": "gym", "t": "교육 분야의 정책 포퓰리즘을 예방하기 위해, 청소년은 공약의 실효성을 어떻게 검증해야 하는가?", "id": "20331", "n": "최○지"}, {"v": "book", "t": "설화수의 브랜드 경쟁력 분석과 브랜드 정체성을 유지하며 2030세대 소비자 확대를 위한 마케팅 전략 연구", "id": "20531", "n": "최○정"}, {"v": "home", "t": "동사 어간 ‘하’와 접사 ‘-하-’의 쓰임과 형태론적 특성 탐구", "id": "20316", "n": "오○아"}, {"v": "book", "t": "지역의 인구 감소는 지역 미디어 생태계의 축소와 어떤 관계가 있을까", "id": "20115", "n": "박○서"}, {"v": "gym", "t": "손실함수의 종류에 따른 경사하강법 기반 회귀 모델의 가중치 최적화 과정과 예측 결과 비교", "id": "20922", "n": "이○선"}, {"v": "gym", "t": "GMO의 생태계 교란 및 생명 윤리 문제 탐구", "id": "10316", "n": "박○은"}, {"v": "gym", "t": "이차함수로 로켓의 초기 비행 궤적을 얼마나 정확하게 모델링 할 수 있을까", "id": "10834", "n": "황○서"}, {"v": "book", "t": "주식시장에서 기업의 정보가 공시됨에도 불구하고 투자자 간 정보 해석에 차이가 생기는 원인은 무엇인가", "id": "10813", "n": "노○비"}, {"v": "gym", "t": "교육 복지 측면에서 교내 정보 격차 해소를 위한 정보 공유 플랫폼의 활성화 방안은 무엇일까?", "id": "11025", "n": "이○진"}, {"v": "home", "t": "지역 문화유산을 활용한 시각문화 컨텐츠는 어떤 시각디자인적 요소를 통해 전통성과 현대성을 조화시킬 수 있는가?", "id": "10922", "n": "이○"}, {"v": "gym", "t": "휴먼인더루프(Human-in-the-loop)에서 AI 의사결정의 신뢰성과 효율성을 확보하기 위한 인간의 개입 양상은 어떠하며, AI 시대에 주체적 공존을 위해 필요한 핵심 AI 리터러시 역량은 무엇인가?", "id": "10919", "n": "유○연"}, {"v": "home", "t": "동물에게 안전한 환경을 제공하는 것과 동물의 본능적 삶을 보장하는 것 중 무엇을 동물복지의 기준으로 삼아야 하는가?", "id": "20610", "n": "김○린"}, {"v": "gym", "t": "스프레이 효소 화학 반응(spray-PTM)에서 효소의 작용 원리는 무엇이며, 이 반응은 세포 내 대사에 어떤 영향을 미치는가?", "id": "11019", "n": "유○연"}, {"v": "gym", "t": "DNA 유전 정보가 RNA로 전사되고 단백질로 번역될 때, 3개의 염기로 이루어진 코돈 하나가 바뀌면 실제 단백질 구조와 기능에는 어떤 차이가 생기며, 이를 교정하기 위한 mRNA 기반 생명공학 기술은 어떤 원리로 작동할까?", "id": "10715", "n": "박○아"}, {"v": "gym", "t": "우리 몸의 세포막은 선택적 투과성을 통해 물질의 출입을 어떻게 조절하며, 이러한 조절은 어떤 원리로 항상성 유지에 기여할까?", "id": "10827", "n": "이○경"}, {"v": "gym", "t": "식물과 동물의 노폐물 처리 방식은 어떻게 다르며, 이러한 차이는 항상성 유지에 어떻게 작용하는가?", "id": "10934", "n": "최○서"}, {"v": "book", "t": "일제의 대만, 조선 식민지배 방식의 차이점은 무엇일까?", "id": "10918", "n": "오○은"}, {"v": "book", "t": "근현대 전쟁의 자원 통제 전략에 따른 구호 자원 분배의 딜레마를 어떻게 해결해야 하는가?", "id": "20923", "n": "이○하"}, {"v": "gym", "t": "피보나치 수열 구조는 다른 구조에 비해 얼마나, 어떻게 효율적일까?", "id": "10412", "n": "박○람"}, {"v": "home", "t": "원작의 매체를 전환할때의 원작에 대한 충실성과 독창적 각색은 원작의 기존 팬층에 어떠한 영향을 미치는가?", "id": "10515", "n": "문○연"}, {"v": "home", "t": "언어와 문화에 따라 같은 의미도 다르게 표현될까?", "id": "10822", "n": "유○진"}, {"v": "home", "t": "열린 결말은 독자에게 정말 무한한 상상의 자유를 주는걸까, 아니면 우리도 모르게 이미 정해진 범위 안에서만 다르게 상상하고 있는 걸까?(운수좋은날과 죽이고싶은아이를 통한 비교로 살펴본 열린결말의 범위 탐색과 페다고지로 다시 생각해본 교육적 의미)", "id": "20904", "n": "김○랑"}, {"v": "gym", "t": "사람마다 같은 약을 같은 양으로 복용했을 때 DNA에 따른 미세한 유전적 차이는 효과나 부작용 현상에 어떤 영향을 미칠까?", "id": "10134", "n": "홍○빈"}, {"v": "gym", "t": "과학자들은 어떤 실험적 증거를 통해 DNA의 유전정보가 RNA를 거쳐 단백질로 전달되는 과정을 밝혀냈을까?", "id": "10713", "n": "박○나"}, {"v": "book", "t": "직원이 만족해야 고객도 만족할까?", "id": "20113", "n": "박○영"}, {"v": "book", "t": "인간은 왜 평화를 원하면서도 끊임없이 갈등을 반복할까?", "id": "10303", "n": "곽○은"}, {"v": "book", "t": "한정된 자원을 어떻게 분배하는 것이 우리사회에 이로울까?", "id": "10422", "n": "이○은"}, {"v": "book", "t": "지역불균형을 완화하기 위해서 어떤 정책을 실행해야 할까?", "id": "10714", "n": "박○원"}, {"v": "gym", "t": "세포막의 선택적 투과성과 삼투 현상은 환자에게 투여하는 수액의 농도를 결정하는 데 어떤 영향을 미칠까?", "id": "10815", "n": "문○연"}, {"v": "home", "t": "아랍어의 특수 발음을 훈민정음의 가획·상형 원리로 정교하게 표현할 수 있을까?", "id": "11015", "n": "심○환"}, {"v": "home", "t": "한국에서 쓰이는 한자어와 중국어의 동형이의어는 왜 동일한 형태를 유지하면서 서로 다른 의미로 분화되었는가?", "id": "20607", "n": "김○채"}, {"v": "book", "t": "역사적 언론 통제 사례를 통해 알아보는 현대 사회의 정보 편향과 비판적 수용 방안", "id": "20302", "n": "강○민"}, {"v": "gym", "t": "이산화탄소 농도 증가와 이에 따른 기온 상승이 농작물의 생산량과 영양성분에 각각 어떤 영향을 끼칠까", "id": "10824", "n": "이○민"}, {"v": "gym", "t": "이산화탄소 농도 증가와 이에 따른 기온 상승이 농작물의 생산량과 영양성분에 각각 어떤 영향을 끼칠까", "id": "10831", "n": "조○준"}, {"v": "gym", "t": "반도체 식각, 세정 공정에서 발생하는 불소 포함 산성 폐수는 화학공학적으로 어떻게 처리되는가", "id": "10911", "n": "송○현"}, {"v": "gym", "t": "텔로머레이스와 인간의 노화", "id": "10227", "n": "정○지"}];
+    const BOOTHS = [{"v": "gym", "no": "01", "f": "교육", "s": "안성여고", "t": "인공지능 번역 기술의 발전이 영어 학습의 필요성에 미치는 영향", "n": "김○주"}, {"v": "gym", "no": "02", "f": "교육", "s": "안성여고", "t": "해외 거주 외국인의 안전한 사회 적응을 위한 한국어 교육과 범죄 예방 교육의 연계 방안 연구", "n": "임○현, 김○연"}, {"v": "gym", "no": "03", "f": "교육", "s": "안성여고", "t": "또래 멘토링에서 멘토와 멘티의 학습 성과 및 자신감 변화 비교", "n": "정○율"}, {"v": "gym", "no": "04", "f": "교육", "s": "경기창조고", "t": "교육 분야의 정책 포퓰리즘을 예방하기 위해, 청소년은 공약의 실효성을 어떻게 검증해야 하는가?", "n": "최○지", "ids": ["20331"]}, {"v": "gym", "no": "05", "f": "생명과학", "s": "경기창조고", "t": "동물에게 안전한 환경을 제공하는 것과 동물의 본능적 삶을 보장하는 것 중 무엇을 동물복지의 기준으로 삼아야 하는가?", "n": "김○린", "ids": ["20610"]}, {"v": "gym", "no": "06", "f": "생명과학", "s": "경기창조고", "t": "GMO의 생태계 교란 및 생명 윤리 문제 탐구", "n": "박○은", "ids": ["10316"]}, {"v": "gym", "no": "07", "f": "생명과학", "s": "가온고", "t": "코로나 19 신속항원검사에서 시료의 화학적 환경이 검사 결과에 미치는 영향과 위양성 발생 가능성 탐구", "n": "곽○정"}, {"v": "gym", "no": "08", "f": "생명과학", "s": "가온고", "t": "SCN5A 변이의 구조적 변화와 기능적 이상 간 관계 분석을 통한 브루가다 증후군의 맞춤형 치료 전략 탐색", "n": "우○지"}, {"v": "gym", "no": "09", "f": "생명과학", "s": "가온고", "t": "분자동역학 시뮬레이션을 통한 KRAS G12C 표적 항암제 소토라십(sotorasib)과 아다그라십(adagrasib)의 동적 결합 양상 비교 분석", "n": "이○호"}, {"v": "gym", "no": "10", "f": "생명과학", "s": "가온고", "t": "사료 내 카로티노이드 함량 수준에 따른 구피의 체색 변화", "n": "정○아"}, {"v": "gym", "no": "11", "f": "생명과학", "s": "가온고", "t": "효소의 고정화 방법에 따른 효소 활성 및 재사용 효율 비교", "n": "한○호, 김○진"}, {"v": "gym", "no": "12", "f": "생명과학", "s": "경기창조고", "t": "세포막의 선택적 투과성과 삼투 현상은 환자에게 투여하는 수액의 농도를 결정하는 데 어떤 영향을 미칠까?", "n": "문○연", "ids": ["10815"]}, {"v": "gym", "no": "13", "f": "생명과학", "s": "경기창조고", "t": "과학자들은 어떤 실험적 증거를 통해 DNA의 유전정보가 RNA를 거쳐 단백질로 전달되는 과정을 밝혀냈을까?", "n": "박○나", "ids": ["10713"]}, {"v": "gym", "no": "14", "f": "생명과학", "s": "경기창조고", "t": "DNA 유전 정보가 RNA로 전사되고 단백질로 번역될 때, 3개의 염기로 이루어진 코돈 하나가 바뀌면 실제 단백질 구조와 기능에는 어떤 차이가 생기며, 이를 교정하기 위한 mRNA 기반 생명공학 기술은 어떤 원리로 작동할까?", "n": "박○아", "ids": ["10715"]}, {"v": "gym", "no": "15", "f": "생명과학", "s": "경기창조고", "t": "이산화탄소 농도 증가와 이에 따른 기온 상승이 농작물의 생산량과 영양성분에 각각 어떤 영향을 끼칠까", "n": "이○민, 조○준", "ids": ["10824", "10831"]}, {"v": "gym", "no": "16", "f": "생명과학", "s": "경기창조고", "t": "스프레이 효소 화학 반응(spray-PTM)에서 효소의 작용 원리는 무엇이며, 이 반응은 세포 내 대사에 어떤 영향을 미치는가?", "n": "유○연", "ids": ["11019"]}, {"v": "gym", "no": "17", "f": "생명과학", "s": "경기창조고", "t": "온실가스 배출 시나리오에 따른 미래 기후 변화는 어떤 영향을 미치며 이에 어떻게 대응해야 할까?", "n": "이○민"}, {"v": "gym", "no": "18", "f": "생명과학", "s": "경기창조고", "t": "우리 몸의 세포막은 선택적 투과성을 통해 물질의 출입을 어떻게 조절하며, 이러한 조절은 어떤 원리로 항상성 유지에 기여할까?", "n": "이○경", "ids": ["10827"]}, {"v": "gym", "no": "19", "f": "생명과학", "s": "경기창조고", "t": "텔로머레이스와 인간의 노화", "n": "정○지", "ids": ["10227"]}, {"v": "gym", "no": "20", "f": "생명과학", "s": "경기창조고", "t": "식물과 동물의 노폐물 처리 방식은 어떻게 다르며, 이러한 차이는 항상성 유지에 어떻게 작용하는가?", "n": "최○서", "ids": ["10934"]}, {"v": "gym", "no": "21", "f": "생명과학", "s": "경기창조고", "t": "사람마다 같은 약을 같은 양으로 복용했을 때 DNA에 따른 미세한 유전적 차이는 효과나 부작용 현상에 어떤 영향을 미칠까?", "n": "홍○빈", "ids": ["10134"]}, {"v": "gym", "no": "22", "f": "생명과학", "s": "안성여고", "t": "알긴산 비드 포괄법을 활용한 효소의 고정화, 회수 및 재사용에 따른 효소 활성 유지율 분석", "n": "차○송, 안○연"}, {"v": "gym", "no": "23", "f": "공학", "s": "경기창조고", "t": "피보나치 수열 구조는 다른 구조에 비해 얼마나, 어떻게 효율적일까?", "n": "박○람", "ids": ["10412"]}, {"v": "gym", "no": "24", "f": "생명과학", "s": "안성여고", "t": "pH와 온도에 따른 효소 활성 변화 및 반응 속도 분석", "n": "AN A○○○○A S○○○○A, 박○이, 서○희"}, {"v": "gym", "no": "25", "f": "공학", "s": "경기창조고", "t": "반도체 식각, 세정 공정에서 발생하는 불소 포함 산성 폐수는 화학공학적으로 어떻게 처리되는가", "n": "송○현", "ids": ["10911"]}, {"v": "gym", "no": "26", "f": "공학", "s": "경기창조고", "t": "손실함수의 종류에 따른 경사하강법 기반 회귀 모델의 가중치 최적화 과정과 예측 결과 비교", "n": "이○선", "ids": ["20922"]}, {"v": "gym", "no": "27", "f": "공학", "s": "경기창조고", "t": "이차함수로 로켓의 초기 비행 궤적을 얼마나 정확하게 모델링 할 수 있을까", "n": "황○서", "ids": ["10834"]}, {"v": "gym", "no": "28", "f": "공학", "s": "안성여고", "t": "화성 테라포밍의 과학적 가능성과 한계", "n": "김○윤"}, {"v": "gym", "no": "29", "f": "공학", "s": "안성여고", "t": "HBM은 어떻게 높이 쌓고, 왜 쌓을수록 어려워지는가", "n": "박○빈"}, {"v": "gym", "no": "30", "f": "공학", "s": "안성여고", "t": "로봇 관절의 시간적 움직임 데이터가 인공지능의 동작 인식 성능에 미치는 영향", "n": "서○선, 이○윤, 김○서"}, {"v": "gym", "no": "31", "f": "공학", "s": "경기창조고", "t": "휴먼인더루프(Human-in-the-loop)에서 AI 의사결정의 신뢰성과 효율성을 확보하기 위한 인간의 개입 양상은 어떠하며, AI 시대에 주체적 공존을 위해 필요한 핵심 AI 리터러시 역량은 무엇인가?", "n": "유○연", "ids": ["10919"]}, {"v": "gym", "no": "32", "f": "공학", "s": "가온고", "t": "단어의 기하학적 공간화", "n": "김○하, 김○준"}, {"v": "gym", "no": "33", "f": "공학", "s": "가온고", "t": "AI 기반 무선 충전 전자기 결합 분석을 통한 드론 정렬 최적화 시스템 연구", "n": "김○수, 김○지"}, {"v": "gym", "no": "34", "f": "공학", "s": "가온고", "t": "FPUT-β 비선형 격자계의 정상모드 에너지 동역학과 재귀·국소화 현상의 정량적 해석", "n": "김○희, 윤○경, 황○현"}, {"v": "gym", "no": "35", "f": "공학", "s": "가온고", "t": "알파 입자 에너지의 작은 차이가 반감기의 큰 차이를 만드는 원인 분석", "n": "박○원, 김○"}, {"v": "gym", "no": "36", "f": "공학", "s": "가온고", "t": "가변형 오리가미 탐사 로버 설계", "n": "이○민"}, {"v": "home", "no": "01", "f": "예술", "s": "안성여고", "t": "콘서트 무대 연출과 영상 촬영이 관객의 몰입감에 미치는 영향", "n": "박○주, 김○서"}, {"v": "home", "no": "02", "f": "예술", "s": "경기창조고", "t": "지역 문화유산을 활용한 시각문화 컨텐츠는 어떤 시각디자인적 요소를 통해 전통성과 현대성을 조화시킬 수 있는가?", "n": "이○", "ids": ["10922"]}, {"v": "home", "no": "03", "f": "인문", "s": "경기창조고", "t": "열린 결말은 독자에게 정말 무한한 상상의 자유를 주는걸까, 아니면 우리도 모르게 이미 정해진 범위 안에서만 다르게 상상하고 있는 걸까?(운수좋은날과 죽이고싶은아이를 통한 비교로 살펴본 열린결말의 범위 탐색과 페다고지로 다시 생각해 본 교육적 의미)", "n": "김○랑", "ids": ["20904"]}, {"v": "home", "no": "04", "f": "인문", "s": "경기창조고", "t": "한국에서 쓰이는 한자어와 중국어의 동형이의어는 왜 동일한 형태를 유지하면서 서로 다른 의미로 분화되었는가?", "n": "김○채", "ids": ["20607"]}, {"v": "home", "no": "05", "f": "인문", "s": "경기창조고", "t": "원작의 매체를 전환할 때의 원작에 대한 충실성과 독창적 각색은 원작의 기존 팬층에 어떠한 영향을 미치는가?", "n": "문○연", "ids": ["10515"]}, {"v": "home", "no": "06", "f": "인문", "s": "경기창조고", "t": "아랍어의 특수 발음을 훈민정음의 가획‧상형 원리로 정교하게 표현할 수 있을까?", "n": "심○환", "ids": ["11015"]}, {"v": "home", "no": "07", "f": "인문", "s": "경기창조고", "t": "동사 어간 ‘하’와 접사 ‘-하-’의 쓰임과 형태론적 특성 탐구", "n": "오○아", "ids": ["20316"]}, {"v": "home", "no": "08", "f": "인문", "s": "경기창조고", "t": "언어와 문화에 따라 같은 의미도 다르게 표현될까?", "n": "유○진", "ids": ["10822"]}, {"v": "home", "no": "09", "f": "인문", "s": "안성여고", "t": "현대 매체 언어의 기능과 효과 탐구", "n": "설○선, 김○아"}, {"v": "book", "no": "01", "f": "경영", "s": "경기창조고", "t": "주식시장에서 기업의 정보가 공시됨에도 불구하고 투자자 간 정보 해석에 차이가 생기는 원인은 무엇인가", "n": "노○비", "ids": ["10813"]}, {"v": "book", "no": "02", "f": "경영", "s": "경기창조고", "t": "그린워싱 방지 가이드라인과 정보 공개가 청소년 소비자의 신뢰도 및 브랜드 충성도에 미치는 영향", "n": "박○영", "ids": ["20113"]}, {"v": "book", "no": "03", "f": "경영", "s": "경기창조고", "t": "한정된 자원을 어떻게 분배하는 것이 우리사회에 이로울까?", "n": "이○은", "ids": ["10422"]}, {"v": "book", "no": "04", "f": "경영", "s": "경기창조고", "t": "설화수의 브랜드 경쟁력 분석과 브랜드 정체성을 유지하며 2030세대 소비자 확대를 위한 마케팅 전략 연구", "n": "최○정", "ids": ["20531"]}, {"v": "book", "no": "05", "f": "경영", "s": "안성여고", "t": "다국적 플랫폼 기업의 책임 회피가 미치는 기업 평판 타격 분석", "n": "손○령, 한○민, 민○인"}, {"v": "book", "no": "06", "f": "사회", "s": "경기창조고", "t": "역사적 언론 통제 사례를 통해 알아보는 현대 사회의 정보 편향과 비판적 수용 방안", "n": "강○민", "ids": ["20302"]}, {"v": "book", "no": "07", "f": "사회", "s": "경기창조고", "t": "지역불균형을 완화하기 위해서 어떤 정책을 실행해야 할까?", "n": "박○원", "ids": ["10714"]}, {"v": "book", "no": "08", "f": "사회", "s": "경기창조고", "t": "지역의 인구 감소는 지역 미디어 생태계의 축소와 어떤 관계가 있을까", "n": "박○서", "ids": ["20115"]}, {"v": "book", "no": "09", "f": "사회", "s": "경기창조고", "t": "장애인의 자기낙인 형성 과정과 심화·완화 조건 탐구", "n": "정○나", "ids": ["21031"]}, {"v": "book", "no": "10", "f": "사회", "s": "안성여고", "t": "지역사회 청소년 대상 복지제도의 현황과 이용 의식 탐구", "n": "박○, 서○림, 원○현"}, {"v": "book", "no": "11", "f": "사회", "s": "안성여고", "t": "노인층 및 중·고등학생의 세대별 미디어·광고 정보격차 실태 비교 분석과 시니어 맞춤형 미디어 안내서 기획·제작", "n": "성○연, 노○윤"}, {"v": "book", "no": "12", "f": "사회", "s": "안성여고", "t": "외규장각 의궤 반환 협상을 통해 살펴본 국제문화재 반환의 어려움과 국제협력 방안", "n": "양○우"}, {"v": "book", "no": "13", "f": "사회", "s": "안성여고", "t": "한국 컨텐츠가 일본에서 현지화되는 과정에서 나타나는 문화적 변화", "n": "이○린"}, {"v": "book", "no": "14", "f": "사회", "s": "안성여고", "t": "사회 고발 영화의 사회적 파급 효과와 법적·제도적 개선 사례: 영화 '도가니'를 중심으로", "n": "최○아, 서○윤, 박○정"}, {"v": "book", "no": "15", "f": "역사", "s": "안성여고", "t": "역사 수업에서 사료 활용이 학생들의 역사적 사고와 학습 경험에 미치는 영향", "n": "이○인, 안○은, 박○정"}, {"v": "book", "no": "16", "f": "역사", "s": "경기창조고", "t": "각국의 정치적 이해관계가 얽힌 국제 분쟁에서, 생명을 살리기 위한 인도주의적 구호는 어떤 노선을 택해야 하는가?", "n": "이○하", "ids": ["20923"]}, {"v": "book", "no": "17", "f": "역사", "s": "경기창조고", "t": "일제의 대만, 조선 식민지배 방식의 차이점은 무엇일까?", "n": "오○은", "ids": ["10918"]}, {"v": "book", "no": "18", "f": "역사", "s": "경기창조고", "t": "인간은 왜 평화를 원하면서도 끊임없이 갈등을 반복할까?", "n": "곽○은", "ids": ["10303"]}];
+    const LAYOUT_IMG = { gym: '/img/layout-gym.webp', home: '/img/layout-home.webp', book: '/img/layout-book.webp' };
     let currentVenue = 'all';
 
     function selectFilter(key) {
@@ -1812,11 +1844,15 @@
 
     function boothCard(b, color) {
       return `
-        <article class="booth-card glass-white-card rounded-2xl p-3 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-4" style="border-top:3px solid ${color}" onclick="toggleBoothCard(this)">
-          <p class="booth-topic line-clamp-5 sm:line-clamp-none text-[12.5px] sm:text-[15px] font-bold text-slate-900 leading-snug sm:leading-relaxed">${escapeHtml(b.t)}</p>
+        <article data-booth="${b.v}-${b.no}" class="booth-card glass-white-card rounded-2xl p-3 sm:p-5 flex flex-col gap-2 sm:gap-3" style="border-top:3px solid ${color}" onclick="toggleBoothCard(this)">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-mono-tech text-[11px] sm:text-xs font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md text-white shrink-0" style="background:${color}">${escapeHtml(b.no)}</span>
+            <span class="text-[10.5px] sm:text-xs font-bold text-slate-500 truncate">${escapeHtml(b.f)}</span>
+          </div>
+          <p class="booth-topic flex-1 line-clamp-5 sm:line-clamp-none text-[12.5px] sm:text-[15px] font-bold text-slate-900 leading-snug sm:leading-relaxed">${escapeHtml(b.t)}</p>
           <div class="pt-2 sm:pt-3 border-t border-blue-100/80 flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span class="font-mono-tech text-[10.5px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-blue-50 text-blue-700 shrink-0">${escapeHtml(b.id)}</span>
-            <span class="text-[12.5px] sm:text-sm font-bold text-slate-700 truncate">${escapeHtml(b.n)}</span>
+            <span class="text-[10.5px] sm:text-xs font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-blue-50 text-blue-700 shrink-0">${escapeHtml(b.s)}</span>
+            <span class="text-[12px] sm:text-sm font-bold text-slate-700 truncate" title="${escapeHtml(b.n)}">${escapeHtml(b.n)}</span>
           </div>
         </article>`;
     }
@@ -1846,7 +1882,7 @@
 
       venues.forEach((v) => {
         const items = BOOTHS.filter((b) => b.v === v.key &&
-          (!q || b.t.toLowerCase().includes(q) || b.id.includes(q) || b.n.includes(q)));
+          (!q || b.t.toLowerCase().includes(q) || b.s.includes(q) || b.f.includes(q) || b.n.toLowerCase().includes(q) || String(Number(b.no)) === q || b.no === q));
         if (v.key === 'av' && q) return;              // 검색 중에는 상영 안내 숨김
         if (v.key !== 'av' && !items.length) return;
         shown += v.key === 'av' ? 1 : items.length;
@@ -1862,7 +1898,10 @@
                 <span class="font-mono-tech text-[11px] font-bold text-slate-400">${v.floor}</span>
                 <span class="text-xs font-semibold text-slate-500">${escapeHtml(v.fields)}</span>
               </div>
-              ${v.key !== 'av' ? `<span class="ml-auto font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">${items.length}팀</span>` : ''}
+              ${v.key !== 'av' ? `<span class="ml-auto flex items-center gap-1.5 shrink-0">
+                <span class="font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">${items.length}팀</span>
+                ${LAYOUT_IMG[v.key] ? `<button type="button" onclick="go('floor-map/${v.key}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-blue-200 text-[11px] font-bold text-blue-700 hover:bg-blue-50 transition cursor-pointer"><i data-lucide="map" class="w-3.5 h-3.5"></i>배치도</button>` : ''}
+              </span>` : ''}
             </div>
             ${v.key === 'av'
               ? screeningPanel()
@@ -2351,10 +2390,10 @@
     function stFindBooth() {
       const id = document.getElementById('st-id').value.replace(/\D/g, '').slice(0, 5);
       document.getElementById('st-id').value = id;
-      const b = id.length === 5 ? BOOTHS.find((x) => x.id === id) : null;
+      const b = id.length === 5 ? BOOTHS.find((x) => (x.ids || []).includes(id)) : null;
       document.getElementById('st-booth').classList.toggle('hidden', !b);
       document.getElementById('st-venue-wrap').classList.toggle('hidden', !(id.length === 5 && !b));
-      if (b) document.getElementById('st-booth-text').textContent = `${VENUE_NAME[b.v]} · ${b.t}`;
+      if (b) document.getElementById('st-booth-text').textContent = `${VENUE_NAME[b.v]} ${Number(b.no)}번 · ${b.t}`;
       return b;
     }
     document.getElementById('st-id').addEventListener('input', stFindBooth);
@@ -2645,7 +2684,8 @@
       const KNOWN = ['info', 'booth', 'apply', 'leaflet', 'floor-map', 'goal', 'survey'];
       if (!route || !KNOWN.includes(head)) return;
       const chain = [''];
-      if (head === 'floor-map' || head === 'goal') chain.push('info');
+      if (head === 'floor-map' && route.split('/')[1]) chain.push('booth');
+      else if (head === 'floor-map' || head === 'goal') chain.push('info');
       history.replaceState({ inApp: true }, '', routeUrl(chain[0]));
       chain.slice(1).forEach((r) => history.pushState({ inApp: true }, '', routeUrl(r)));
       history.pushState({ inApp: true }, '', routeUrl(route));
