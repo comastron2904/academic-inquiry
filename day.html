@@ -352,6 +352,8 @@
     .sec-toc-link:hover { color:#1D4ED8; border-color:#93C5FD; background:#EFF6FF; }
     .sec-toc-sep { color:#94A3B8; font-size:12.5px; font-weight:800; }
     @media (min-width:640px) { .sec-toc-link, .sec-toc-sep { font-size:14px; } .sec-toc-link { padding:5px 13px; } }
+    .map-modal-img.is-zoom { width:190%; max-width:none; }
+    @media (min-width:640px) { .map-modal-img.is-zoom { width:170%; } }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -401,7 +403,7 @@
   <nav aria-label="모바일 메뉴" class="sm:hidden sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-blue-100/80 px-3 py-2">
     <div class="mtabs grid grid-cols-5 gap-1 p-1 rounded-2xl bg-blue-50/80 border border-blue-100">
       <button type="button" data-mtab="overview" onclick="setMobileView('overview')" class="mtab flex flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[11.5px] font-bold text-slate-500 whitespace-nowrap tracking-tight transition">
-        <i data-lucide="compass" class="w-4 h-4"></i>개요·취지
+        <i data-lucide="compass" class="w-4 h-4"></i>취지·개요
       </button>
       <button type="button" data-mtab="greeting" onclick="setMobileView('greeting')" class="mtab flex flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 rounded-xl text-[11.5px] font-bold text-slate-500 whitespace-nowrap tracking-tight transition">
         <i data-lucide="message-square-quote" class="w-4 h-4"></i>인사말씀
@@ -1369,15 +1371,26 @@
   </div>
 
   <!-- ==================== 9. 공간 배치도 확대 팝업 ==================== -->
-  <div id="map-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="공간 배치도 크게 보기">
-    <div class="relative max-w-4xl w-full max-h-[92vh] overflow-auto rounded-3xl bg-white shadow-2xl panel-animate">
-      <p id="map-modal-title" class="hidden float-left px-4 sm:px-6 pt-5 pb-2 text-lg sm:text-xl font-extrabold text-slate-900"></p>
-      <button type="button" onclick="closeModal('map-modal')" aria-label="닫기"
-        class="sticky top-3 float-right mr-3 w-10 h-10 rounded-full bg-white/95 hover:bg-blue-50 border border-blue-100 flex items-center justify-center text-slate-600 hover:text-blue-600 shadow transition cursor-pointer z-10">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
-      <img id="map-modal-img" src="" alt="공간 배치도 확대" class="w-full h-auto block clear-both" />
+  <div id="map-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="배치도 크게 보기">
+    <div class="relative max-w-4xl w-full max-h-[94vh] sm:max-h-[92vh] flex flex-col overflow-hidden rounded-3xl bg-white shadow-2xl panel-animate">
+      <div class="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-blue-100/80 shrink-0">
+        <p id="map-modal-title" class="text-base sm:text-xl font-extrabold text-slate-900 truncate"></p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="map-zoom-btn" onclick="toggleMapZoom()" class="inline-flex items-center gap-1 h-9 px-3 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-100 text-[12.5px] font-bold text-blue-700 transition cursor-pointer">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i><span>확대</span>
+          </button>
+          <button type="button" onclick="closeModal('map-modal')" aria-label="닫기"
+            class="w-9 h-9 rounded-full bg-white hover:bg-blue-50 border border-blue-100 flex items-center justify-center text-slate-600 hover:text-blue-600 shadow-sm transition cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="map-modal-scroll" class="flex-1 min-h-0 overflow-auto overscroll-contain">
+        <img id="map-modal-img" src="" alt="배치도 확대" class="map-modal-img block w-full h-auto" ondblclick="toggleMapZoom()" />
+      </div>
+      <p id="map-zoom-hint" class="sm:hidden shrink-0 px-4 py-2 text-[11.5px] text-slate-500 border-t border-blue-50 bg-slate-50/70">두 번 누르거나 <b class="text-blue-600">확대</b> 버튼으로 크게 볼 수 있어요. 확대하면 상하좌우로 밀어서 보세요.</p>
     </div>
+  </div>
   </div>
 
   <!-- ==================== 10. 참가 안내 리플릿 팝업 ==================== -->
@@ -1664,7 +1677,21 @@
       img.alt = MAP_TITLE[key];
       t.textContent = MAP_TITLE[key];
       t.classList.remove('hidden');
+      // 휴대폰에서는 글씨가 작은 배치도를 처음부터 확대해서 보여줌
+      setMapZoom(isMobile() && key !== 'guest');
     }
+    function setMapZoom(on) {
+      const img = document.getElementById('map-modal-img');
+      const box = document.getElementById('map-modal-scroll');
+      img.classList.toggle('is-zoom', on);
+      const btn = document.getElementById('map-zoom-btn');
+      btn.innerHTML = `<i data-lucide="${on ? 'zoom-out' : 'zoom-in'}" class="w-4 h-4"></i><span>${on ? '축소' : '확대'}</span>`;
+      if (window.lucide) lucide.createIcons();
+      box.scrollTop = 0;
+      const center = () => { box.scrollLeft = 0; };
+      if (img.complete) requestAnimationFrame(center); else img.onload = center;
+    }
+    function toggleMapZoom() { setMapZoom(!document.getElementById('map-modal-img').classList.contains('is-zoom')); }
     let currentView = null;
     let baseRoute = '';          // 팝업 뒤에 깔린 화면의 주소
     let popupPushed = false;     // 사이트 안에서 팝업을 열었는지 (닫을 때 뒤로가기 사용)
