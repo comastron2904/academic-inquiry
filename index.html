@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>2026 학생주도 학술주제탐구 프로젝트</title>
-  <!-- DAY-REDIRECT:START — 행사 당일(12/21)에는 당일 안내 페이지(/day)로 자동 이동 -->
+  <!-- DAY-REDIRECT:START — 2026-12-21부터는 당일 안내 페이지(/day)로 자동 이동 (종료일 없음) -->
   <script>
     (function () {
       var DAY_FROM = new Date('2026-12-21T00:00:00+09:00').getTime();
-      var DAY_TO   = new Date('2026-12-22T00:00:00+09:00').getTime();
+      var DAY_TO   = Infinity;   // 행사 이후에도 계속 당일 안내 페이지(/day)로 이동
       var DAY_BASE = '/day';
       if (location.protocol === 'file:') return;
       try {

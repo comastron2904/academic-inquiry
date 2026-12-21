@@ -388,6 +388,17 @@
       .book[data-page="1"] .book-right { transform:rotateY(-12deg) translateX(30%); opacity:0; pointer-events:none; }
       .book[data-page="2"] .book-left { transform:rotateY(-100deg); opacity:0; pointer-events:none; }
     }
+    /* 만족도 조사: 익명 응답 */
+    .sv-anon-ui { display:inline-flex; align-items:center; gap:7px; padding:5px 11px 5px 6px; border-radius:9999px; border:1px solid #CBD5E1; background:#fff; font-size:12px; font-weight:700; color:#475569; transition:all .15s; }
+    .sv-anon-knob { position:relative; width:28px; height:16px; border-radius:9999px; background:#CBD5E1; transition:background .15s; }
+    .sv-anon-knob::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:9999px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2); transition:transform .15s; }
+    .peer:checked + .sv-anon-ui { border-color:#334155; background:#1E293B; color:#fff; }
+    .peer:checked + .sv-anon-ui .sv-anon-knob { background:#64748B; }
+    .peer:checked + .sv-anon-ui .sv-anon-knob::after { transform:translateX(12px); }
+    .peer:focus-visible + .sv-anon-ui { outline:2px solid #60A5FA; outline-offset:2px; }
+    .sv-anon-only { display:none; }
+    form.is-anon .sv-anon-only { display:block; }
+    form.is-anon .sv-ident, form.is-anon .sv-ident-hide { display:none !important; }
   </style>
 </head>
 <body data-mview="home" class="futuristic-dot-bg min-h-screen flex flex-col antialiased selection:bg-cyan-100 selection:text-blue-900">
@@ -1549,8 +1560,12 @@
           <div class="h-1.5 rounded-full bg-amber-50 overflow-hidden"><div id="student-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 transition-all duration-300"></div></div>
         </div>
         <section>
-          <p class="text-sm font-extrabold text-slate-900 mb-2 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <p class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
+            <label class="sv-anon cursor-pointer select-none"><input type="checkbox" id="student-anon" onchange="svAnon('student')" class="sr-only peer" /><span class="sv-anon-ui"><span class="sv-anon-knob"></span>익명으로 응답</span></label>
+          </div>
+          <p class="sv-anon-only mb-2.5 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[12px] text-slate-600 leading-relaxed"><b class="text-slate-800">익명으로 응답해요.</b> 학번과 이름은 저장되지 않아요. 참여한 장소만 골라 주세요. (익명 응답은 중복 확인이 안 되니 한 번만 제출해 주세요.)</p>
+          <div class="sv-ident grid grid-cols-2 gap-2.5">
             <div>
               <label for="st-id" class="text-xs font-bold text-slate-700 block mb-1.5">학번 <span class="text-rose-500">*</span></label>
               <input id="st-id" type="text" inputmode="numeric" maxlength="5" placeholder="예: 10316" class="font-mono-tech w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
@@ -1560,18 +1575,18 @@
               <input id="st-name" type="text" maxlength="20" placeholder="이름" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
             </div>
           </div>
-          <div id="st-booth" class="hidden mt-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-2.5">
+          <div id="st-booth" class="sv-ident hidden mt-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-2.5">
             <p class="text-[11px] font-bold text-blue-600 mb-0.5">내 부스</p>
             <p id="st-booth-text" class="text-[13px] font-bold text-slate-800 leading-snug"></p>
           </div>
           <div id="st-venue-wrap" class="hidden mt-2.5">
-            <p class="text-[11px] text-slate-500 mb-1.5">부스 목록에 없는 학번이에요. 참여한 장소를 골라 주세요. <span class="text-rose-500">*</span></p>
+            <p id="st-venue-hint" class="text-[11px] text-slate-500 mb-1.5">부스 목록에 없는 학번이에요. 참여한 장소를 골라 주세요. <span class="text-rose-500">*</span></p>
             <div class="grid grid-cols-5 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="st-venue" value="체육관" class="sr-only peer" /><span class="sv-pill">체육관</span></label><label class="cursor-pointer"><input type="radio" name="st-venue" value="홈베이스" class="sr-only peer" /><span class="sv-pill">홈베이스</span></label><label class="cursor-pointer"><input type="radio" name="st-venue" value="온책마루" class="sr-only peer" /><span class="sv-pill">온책마루</span></label><label class="cursor-pointer"><input type="radio" name="st-venue" value="시청각실" class="sr-only peer" /><span class="sv-pill">시청각실</span></label><label class="cursor-pointer"><input type="radio" name="st-venue" value="스터디랩" class="sr-only peer" /><span class="sv-pill">스터디랩</span></label></div>
           </div>
         </section>
         <div id="sv-q-student" class="space-y-5"></div>
         
-        <label class="flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
+        <label class="sv-ident flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
           <input id="student-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600 shrink-0" />
           <span>응답 확인 및 행사 개선을 위해 위 인적사항과 응답 내용을 수집·이용하는 데 동의합니다. (행사 종료 후 지체 없이 파기) <span class="text-rose-500">*</span></span>
         </label>
@@ -1592,8 +1607,12 @@
           <div class="h-1.5 rounded-full bg-amber-50 overflow-hidden"><div id="viewer-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 transition-all duration-300"></div></div>
         </div>
         <section>
-          <p class="text-sm font-extrabold text-slate-900 mb-2 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <p class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
+            <label class="sv-anon cursor-pointer select-none"><input type="checkbox" id="viewer-anon" onchange="svAnon('viewer')" class="sr-only peer" /><span class="sv-anon-ui"><span class="sv-anon-knob"></span>익명으로 응답</span></label>
+          </div>
+          <p class="sv-anon-only mb-2.5 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[12px] text-slate-600 leading-relaxed"><b class="text-slate-800">익명으로 응답해요.</b> 학번과 이름은 저장되지 않아요. (익명 응답은 중복 확인이 안 되니 한 번만 제출해 주세요.)</p>
+          <div class="sv-ident grid grid-cols-2 gap-2.5">
             <div>
               <label for="vw-id" class="text-xs font-bold text-slate-700 block mb-1.5">학번 <span class="text-rose-500">*</span></label>
               <input id="vw-id" type="text" inputmode="numeric" maxlength="5" placeholder="예: 10316" class="font-mono-tech w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
@@ -1606,7 +1625,7 @@
         </section>
         <div id="sv-q-viewer" class="space-y-5"></div>
         
-        <label class="flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
+        <label class="sv-ident flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
           <input id="viewer-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600 shrink-0" />
           <span>응답 확인 및 행사 개선을 위해 위 인적사항과 응답 내용을 수집·이용하는 데 동의합니다. (행사 종료 후 지체 없이 파기) <span class="text-rose-500">*</span></span>
         </label>
@@ -1627,9 +1646,13 @@
           <div class="h-1.5 rounded-full bg-amber-50 overflow-hidden"><div id="visitor-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 transition-all duration-300"></div></div>
         </div>
         <section>
-          <p class="text-sm font-extrabold text-slate-900 mb-2 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <p class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4 text-blue-500"></i> 인적사항</p>
+            <label class="sv-anon cursor-pointer select-none"><input type="checkbox" id="visitor-anon" onchange="svAnon('visitor')" class="sr-only peer" /><span class="sv-anon-ui"><span class="sv-anon-knob"></span>익명으로 응답</span></label>
+          </div>
+          <p class="sv-anon-only mb-2.5 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-[12px] text-slate-600 leading-relaxed"><b class="text-slate-800">익명으로 응답해요.</b> 성함 · 소속 · 연락처는 저장되지 않아요. 구분만 골라 주세요. (익명 응답은 중복 확인이 안 되니 한 번만 제출해 주세요.)</p>
 
-          <div id="sv-summary" class="hidden rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3">
+          <div id="sv-summary" class="sv-ident hidden rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <p class="text-[11px] font-bold text-blue-600 mb-0.5">신청 때 입력하신 정보를 불러왔어요</p>
@@ -1641,8 +1664,8 @@
           </div>
 
           <div id="sv-fields" class="space-y-3">
-            <p id="sv-fields-hint" class="text-[11px] text-slate-500">관람 신청을 하지 않으셨거나 다른 기기에서 신청하셨다면 직접 입력해 주세요.</p>
-            <div>
+            <p id="sv-fields-hint" class="sv-ident text-[11px] text-slate-500">관람 신청을 하지 않으셨거나 다른 기기에서 신청하셨다면 직접 입력해 주세요.</p>
+            <div class="sv-ident">
               <label for="sv-name" class="text-xs font-bold text-slate-700 block mb-1.5">성함 <span class="text-rose-500">*</span></label>
               <input id="sv-name" type="text" maxlength="20" autocomplete="name" placeholder="성함을 입력하세요" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
             </div>
@@ -1650,7 +1673,7 @@
               <span class="text-xs font-bold text-slate-700 block mb-1.5">구분 <span class="text-rose-500">*</span></span>
               <div class="grid grid-cols-2 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="sv-role" value="학부모" class="sr-only peer" /><span class="sv-pill">학부모</span></label><label class="cursor-pointer"><input type="radio" name="sv-role" value="관내 교육공동체 일원" class="sr-only peer" /><span class="sv-pill">교육공동체 일원</span></label></div>
             </div>
-            <div id="sv-community" class="hidden space-y-3">
+            <div id="sv-community" class="sv-ident-hide hidden space-y-3">
               <div>
                 <span class="text-xs font-bold text-slate-700 block mb-1.5">직급 <span class="text-rose-500">*</span></span>
                 <div class="grid grid-cols-5 gap-1.5" role="radiogroup"><label class="cursor-pointer"><input type="radio" name="sv-position" value="교사" class="sr-only peer" /><span class="sv-pill">교사</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="교감" class="sr-only peer" /><span class="sv-pill">교감</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="교장" class="sr-only peer" /><span class="sv-pill">교장</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="장학사" class="sr-only peer" /><span class="sv-pill">장학사</span></label><label class="cursor-pointer"><input type="radio" name="sv-position" value="기타" class="sr-only peer" /><span class="sv-pill">기타</span></label></div>
@@ -1661,16 +1684,16 @@
                 <input id="sv-org" type="text" maxlength="40" placeholder="예: ○○중학교, ○○교육지원청" class="w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
               </div>
             </div>
-            <div>
+            <div class="sv-ident">
               <label for="sv-phone" class="text-xs font-bold text-slate-700 block mb-1.5">연락처 <span class="text-rose-500">*</span></label>
               <input id="sv-phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" oninput="formatPhoneInput(this)" class="font-mono-tech w-full h-10 px-4 rounded-xl border border-blue-200/80 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-100 transition" />
             </div>
           </div>
-          <button type="button" onclick="forgetVisitor()" class="mt-2 text-[11px] text-slate-400 hover:text-rose-500 underline underline-offset-2 cursor-pointer">이 기기에 저장된 내 정보 지우기</button>
+          <button type="button" onclick="forgetVisitor()" class="sv-ident mt-2 text-[11px] text-slate-400 hover:text-rose-500 underline underline-offset-2 cursor-pointer">이 기기에 저장된 내 정보 지우기</button>
         </section>
         <div id="sv-q-visitor" class="space-y-5"></div>
         
-        <label class="flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
+        <label class="sv-ident flex items-start gap-2.5 rounded-2xl border border-blue-100 bg-blue-50/50 px-4 py-3 text-xs text-slate-600 cursor-pointer select-none">
           <input id="visitor-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600 shrink-0" />
           <span>응답 확인 및 행사 개선을 위해 위 인적사항과 응답 내용을 수집·이용하는 데 동의합니다. (행사 종료 후 지체 없이 파기) <span class="text-rose-500">*</span></span>
         </label>
@@ -2537,6 +2560,7 @@
         svRender(pane);
         if (wasHidden || !form.dataset.opened) {
           form.reset();
+          form.classList.remove('is-anon');
           form.querySelectorAll('.sv-missing').forEach((el) => el.classList.remove('sv-missing'));
           showSurveyError(pane, '');
           if (pane === 'visitor') { svPrefillVisitor(); svToggleCommunity(); }
@@ -2570,6 +2594,24 @@
     }
 
     /* ---------- 제출 ---------- */
+    const svIsAnon = (kind) => !!document.getElementById(`${kind}-anon`)?.checked;
+    function svAnon(kind) {
+      const on = svIsAnon(kind);
+      document.getElementById(`sv-form-${kind}`).classList.toggle('is-anon', on);
+      if (kind === 'student') {
+        const wrap = document.getElementById('st-venue-wrap'), hint = document.getElementById('st-venue-hint');
+        if (on) {
+          wrap.classList.remove('hidden');
+          hint.innerHTML = '참여한 장소를 골라 주세요. <span class="text-rose-500">*</span>';
+        } else {
+          hint.innerHTML = '부스 목록에 없는 학번이에요. 참여한 장소를 골라 주세요. <span class="text-rose-500">*</span>';
+          stFindBooth();
+        }
+      }
+      if (kind === 'visitor' && on) showSurveyFields(true);
+      showSurveyError(kind, '');
+    }
+
     async function submitSurvey(e, kind) {
       e.preventDefault();
       const val = (id) => document.getElementById(id).value.trim();
@@ -2579,7 +2621,24 @@
       };
       let row;
 
-      if (kind === 'student') {
+      const anon = svIsAnon(kind);
+      if (anon && kind === 'student') {
+        const venue = getRadio('st-venue');
+        if (!venue) return fail('참여한 장소를 골라 주세요.', document.getElementById('st-venue-wrap'));
+        const { answers, firstMissing } = svCollect('student');
+        if (firstMissing) return fail('응답하지 않은 필수 문항이 있어요. (빨간 표시)', firstMissing);
+        row = { student_id: null, name: null, venue, topic: null, answers, anonymous: true };
+      } else if (anon && kind === 'viewer') {
+        const { answers, firstMissing } = svCollect('viewer');
+        if (firstMissing) return fail('응답하지 않은 필수 문항이 있어요. (빨간 표시)', firstMissing);
+        row = { student_id: null, name: null, overall: answers.overall, answers, anonymous: true };
+      } else if (anon) {
+        const role = getRadio('sv-role');
+        if (!role) return fail('구분을 선택해 주세요.', document.getElementById('sv-fields'));
+        const { answers, firstMissing } = svCollect('visitor');
+        if (firstMissing) return fail('응답하지 않은 필수 문항이 있어요. (빨간 표시)', firstMissing);
+        row = { name: null, role, position: null, org: null, phone: null, studylab: false, overall: answers.overall, answers, anonymous: true };
+      } else if (kind === 'student') {
         const sid = val('st-id'), name = val('st-name');
         if (!/^\d{5}$/.test(sid)) return fail('학번 5자리를 입력해 주세요.', document.getElementById('st-id'));
         if (!name) return fail('이름을 입력해 주세요.', document.getElementById('st-name'));
@@ -2617,7 +2676,7 @@
                 studylab, overall: answers.overall, answers };
       }
 
-      if (!document.getElementById(`${kind}-consent`).checked) return fail('개인정보 수집·이용에 동의해 주세요.');
+      if (!anon && !document.getElementById(`${kind}-consent`).checked) return fail('개인정보 수집·이용에 동의해 주세요.');
       if (!sb) return fail('서버가 아직 연결되지 않았습니다. 운영자에게 문의해 주세요.');
 
       const btn = document.getElementById(`${kind}-submit`);
@@ -2630,12 +2689,14 @@
         console.error(error);
         if (error.code === '23505') return fail(kind === 'visitor' ? '이미 이 연락처로 만족도 조사에 참여하셨어요. 감사합니다!' : '이미 이 학번으로 설문에 참여했어요. 감사합니다!');
         if (error.code === '42501') return fail(`${SURVEY_NOT_YET_MSG} (오류 코드: 42501)`);
+        if (anon && (error.code === 'PGRST204' || error.code === '23502' || error.code === '23514')) return fail(`익명 응답 기능이 서버에 아직 준비되지 않았어요. 운영자에게 알려 주세요. (오류 코드: ${error.code})`);
         return fail(`제출 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요. (오류 코드: ${error.code || 'network'})`);
       }
 
-      if (kind === 'visitor') saveVisitor(row);
+      if (kind === 'visitor' && !anon) saveVisitor(row);
       closeModal('survey-modal');
-      showToast(kind === 'student' ? `${row.name} 학생, 성찰 설문 제출 완료! 수고 많았어요.` : kind === 'viewer' ? `${row.name} 학생, 의견 고마워요!` : `${row.name}님, 소중한 의견 감사합니다!`);
+      showToast(anon ? '익명 응답이 제출되었어요. 소중한 의견 고마워요!'
+        : kind === 'student' ? `${row.name} 학생, 설문 제출 완료! 수고 많았어요.` : kind === 'viewer' ? `${row.name} 학생, 의견 고마워요!` : `${row.name}님, 소중한 의견 감사합니다!`);
     }
 
     // 바깥 영역 클릭 / ESC 로 닫기

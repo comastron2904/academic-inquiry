@@ -478,13 +478,13 @@
       const cols = 7 + sections.length;
       $('sv-rows').innerHTML = rows.map((r, i) => {
         const a = r.answers || {};
-        const who = svKind === 'visitor'
+        const who = r.anonymous ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-xs font-bold">익명</span>' : svKind === 'visitor'
           ? `${esc(r.name)}<span class="block font-mono-tech text-[11px] font-medium text-slate-400">${esc(r.phone)}</span>`
           : `<span class="font-mono-tech text-xs text-blue-700">${esc(r.student_id)}</span> ${esc(r.name)}`;
         const grp = svKind === 'visitor'
           ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${ROLE_COLORS[r.role] || ''}">${esc(r.role === '관내 교육공동체 일원' ? '교육공동체' : r.role)}</span>${r.studylab ? '<span class="ml-1 px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">스터디랩</span>' : ''}${r.org ? `<span class="block text-[11px] text-slate-400 mt-0.5">${esc([r.position, r.org].filter(Boolean).join(' · '))}</span>` : ''}`
           : svKind === 'viewer'
-          ? `<span class="text-xs font-bold text-slate-700">${esc(String(r.student_id || '').charAt(0))}학년</span>`
+          ? (r.student_id ? `<span class="text-xs font-bold text-slate-700">${esc(String(r.student_id).charAt(0))}학년</span>` : '<span class="text-xs text-slate-400">-</span>')
           : `<span class="text-xs font-bold text-slate-700">${esc(r.venue)}</span>${r.topic ? `<span class="block text-[11px] text-slate-400 max-w-[220px] truncate" title="${esc(r.topic)}">${esc(r.topic)}</span>` : ''}`;
         const detail = svItems(svKind).filter((it) => a[it.k] !== undefined).map((it) => {
           const v = a[it.k];
@@ -535,10 +535,10 @@
       const items = svItems(svKind);
       const c = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const base = svKind === 'visitor'
-        ? [['응답 일시', (r) => fmt(r.created_at)], ['성함', (r) => r.name], ['구분', (r) => r.role], ['직급', (r) => r.position], ['소속', (r) => r.org], ['연락처', (r) => r.phone], ['관람 방식', (r) => (r.studylab ? '스터디랩 참관' : '자유 관람')]]
+        ? [['응답 일시', (r) => fmt(r.created_at)], ['성함', (r) => (r.anonymous ? '익명' : r.name)], ['구분', (r) => r.role], ['직급', (r) => r.position], ['소속', (r) => r.org], ['연락처', (r) => r.phone], ['관람 방식', (r) => (r.studylab ? '스터디랩 참관' : '자유 관람')]]
         : svKind === 'viewer'
-        ? [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => r.name]]
-        : [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => r.name], ['장소', (r) => r.venue], ['탐구 주제', (r) => r.topic]];
+        ? [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => (r.anonymous ? '익명' : r.name)]]
+        : [['응답 일시', (r) => fmt(r.created_at)], ['학번', (r) => r.student_id], ['이름', (r) => (r.anonymous ? '익명' : r.name)], ['장소', (r) => r.venue], ['탐구 주제', (r) => r.topic]];
       const head = [...base.map((b) => b[0]), ...items.flatMap((it) => it.note ? [`[${it.section}] ${it.q}`, `[${it.section}] ${it.q} - 성찰 메모`] : [`[${it.section}] ${it.q}`])];
       const body = rows.map((r) => [
         ...base.map((b) => b[1](r)),
