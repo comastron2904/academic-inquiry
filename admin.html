@@ -154,8 +154,11 @@
             <button onclick="loadSurveys()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-300 text-xs sm:text-sm font-bold text-slate-700 transition">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i> 새로고침
             </button>
-            <button onclick="downloadSurveyCsv()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold transition">
-              <i data-lucide="download" class="w-4 h-4"></i> 엑셀(CSV) 다운로드
+            <button onclick="downloadSurveyCsv()" title="지금 보고 있는 설문만 CSV로" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-blue-100 hover:border-blue-300 text-xs sm:text-sm font-bold text-slate-600 transition">
+              CSV
+            </button>
+            <button onclick="downloadSurveyXlsx()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> 엑셀 다운로드 (전체)
             </button>
           </div>
         </div>
@@ -527,6 +530,252 @@
       svData[svKind] = svData[svKind].filter((r) => r.id !== id);
       renderSurveys();
       toast('삭제했습니다.');
+    }
+
+    /* ---------- 만족도 조사 엑셀(.xlsx) 내보내기: 1번 시트 통계 + 설문별 결과 시트 ---------- */
+    const XL_KINDS = [
+      { k: 'visitor', sheet: '내빈', title: '내빈 행사 만족도 설문', color: 'FFE11D48' },
+      { k: 'viewer', sheet: '관람 학생', title: '관람 학생 대상 행사 만족도 설문', color: 'FF7C3AED' },
+      { k: 'student', sheet: '운영 참여학생', title: '운영 참여학생 대상 만족도 설문', color: 'FF2563EB' }
+    ];
+    const XL_EVENT = '2026 학생주도 학술주제탐구 프로젝트 발표회';
+    function loadExcelJs() {
+      if (window.ExcelJS) return Promise.resolve();
+      return new Promise((ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        s.onload = ok; s.onerror = () => no(new Error('ExcelJS load failed'));
+        document.head.appendChild(s);
+      });
+    }
+    function xlCol(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+    function xlBase(kind) {
+      const nm = (r) => (r.anonymous ? '익명' : r.name || '');
+      if (kind === 'visitor') return [
+        ['응답 일시', (r) => fmt(r.created_at), 17], ['성함', nm, 10], ['구분', (r) => r.role, 19], ['직급', (r) => r.position || '', 8],
+        ['소속', (r) => r.org || '', 16], ['연락처', (r) => r.phone || '', 14], ['관람 방식', (r) => (r.anonymous ? '' : r.studylab ? '스터디랩 참관' : '자유 관람'), 12]];
+      if (kind === 'viewer') return [['응답 일시', (r) => fmt(r.created_at), 17], ['학번', (r) => r.student_id || '', 8], ['이름', nm, 10]];
+      return [['응답 일시', (r) => fmt(r.created_at), 17], ['학번', (r) => r.student_id || '', 8], ['이름', nm, 10], ['장소', (r) => r.venue || '', 10], ['탐구 주제', (r) => r.topic || '', 34]];
+    }
+
+    async function downloadSurveyXlsx() {
+      const total = XL_KINDS.reduce((n, x) => n + (svData[x.k] || []).length, 0);
+      if (!total) return toast('내려받을 응답이 없습니다.');
+      try { await loadExcelJs(); } catch (e) { return toast('엑셀 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
+
+      const wb = new ExcelJS.Workbook();
+      wb.creator = '경기창조고'; wb.created = new Date();
+      const NAVY = 'FF1E3A5F', LINE = 'FFD5DEEA', SOFT = 'FFF4F7FB';
+      const thin = { style: 'thin', color: { argb: LINE } };
+      const box = { top: thin, left: thin, bottom: thin, right: thin };
+      const font = (o = {}) => ({ name: '맑은 고딕', size: 10, ...o });
+      const fill = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+      const now = fmt(new Date().toISOString());
+      const stat = wb.addWorksheet('통계', { views: [{ showGridLines: false }], properties: { tabColor: { argb: NAVY } } });
+
+      // ----- 설문별 결과 시트 -----
+      const info = {};   // kind → { sheet, n, items:[{it, col}] }
+      XL_KINDS.forEach(({ k, sheet, title, color }) => {
+        const rows = [...(svData[k] || [])].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+        const base = xlBase(k), items = svItems(k);
+        const cols = [['No.', (r, i) => i + 1, 5], ...base];
+        const itemCols = [];
+        items.forEach((it, idx) => {
+          const qn = `Q${idx + 1}`;
+          cols.push([isScale(it) ? qn : `${qn} (서술형)`, (r) => { const v = (r.answers || {})[it.k]; return v === undefined ? '' : v === null ? '참여 안 함' : v; }, isScale(it) ? 7 : 44, it]);
+          itemCols.push({ it, qn, col: cols.length });
+          if (it.note) cols.push([`${qn} 메모`, (r) => (r.answers || {})[`${it.k}_note`] || '', 26, 'note']);
+        });
+        const ws = wb.addWorksheet(sheet, { views: [{ state: 'frozen', xSplit: 1 + base.length, ySplit: 3, showGridLines: false }], properties: { tabColor: { argb: color } } });
+        cols.forEach((c, i) => { ws.getColumn(i + 1).width = c[2]; });
+        const last = xlCol(cols.length);
+        ws.mergeCells(`A1:${last}1`);
+        Object.assign(ws.getCell('A1'), { value: `${title}  ·  응답 결과` });
+        ws.getCell('A1').font = font({ size: 15, bold: true, color: { argb: 'FFFFFFFF' } });
+        ws.getCell('A1').fill = fill(color);
+        ws.getCell('A1').alignment = { vertical: 'middle', indent: 1 };
+        ws.getRow(1).height = 32;
+        ws.mergeCells(`A2:${last}2`);
+        ws.getCell('A2').value = `${XL_EVENT}  |  응답 ${rows.length}건${rows.some((r) => r.anonymous) ? ` (익명 ${rows.filter((r) => r.anonymous).length}건)` : ''}  |  출력 ${now}  |  척도: 1 전혀 아니다 ~ 5 매우 그렇다  |  문항 내용은 Q 머리글 메모 또는 '통계' 시트 3번 표 참고`;
+        ws.getCell('A2').font = font({ size: 9, color: { argb: 'FF64748B' } });
+        ws.getCell('A2').alignment = { vertical: 'middle', indent: 1 };
+        ws.getRow(2).height = 20;
+        const hr = ws.getRow(3);
+        cols.forEach((c, i) => {
+          const cell = hr.getCell(i + 1);
+          cell.value = c[0];
+          if (c[3] && c[3] !== 'note') cell.note = { texts: [{ text: `[${c[3].section}] ${c[3].q}` }] };
+          cell.font = font({ bold: true, color: { argb: 'FFFFFFFF' }, size: 9.5 });
+          cell.fill = fill(c[3] && c[3] !== 'note' ? NAVY : c[3] === 'note' ? 'FF475569' : 'FF334155');
+          cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          cell.border = box;
+        });
+        hr.height = 28;
+        rows.forEach((r, ri) => {
+          const row = ws.getRow(4 + ri);
+          cols.forEach((c, i) => {
+            const cell = row.getCell(i + 1);
+            cell.value = c[1](r, ri);
+            const scale = c[3] && c[3] !== 'note' && isScale(c[3]);
+            cell.font = font(scale ? { bold: true } : {});
+            cell.alignment = { vertical: 'middle', horizontal: scale || i === 0 || c[0] === '학번' || c[0] === '구분' || c[0] === '장소' ? 'center' : 'left', wrapText: !scale };
+            cell.border = box;
+            if (ri % 2) cell.fill = fill(SOFT);
+            if (c[0] === '성함' || c[0] === '이름') { if (r.anonymous) cell.font = font({ italic: true, color: { argb: 'FF94A3B8' } }); }
+          });
+        });
+        const endRow = Math.max(4, 3 + rows.length);
+        if (rows.length) {
+          ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3 + rows.length, column: cols.length } };
+          itemCols.filter((x) => isScale(x.it)).forEach((x) => {
+            ws.addConditionalFormatting({ ref: `${xlCol(x.col)}4:${xlCol(x.col)}${endRow}`, rules: [{ type: 'colorScale', priority: 1,
+              cfvo: [{ type: 'num', value: 1 }, { type: 'num', value: 3 }, { type: 'num', value: 5 }],
+              color: [{ argb: 'FFFCA5A5' }, { argb: 'FFFEF3C7' }, { argb: 'FF86EFAC' }] }] });
+          });
+        }
+        ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '3:3' };
+        info[k] = { sheet, rows, itemCols, endRow, title, color };
+      });
+
+      // ----- 통계 시트 -----
+      const W = [6, 14, 52, 9, 9, 8, 8, 8, 8, 8, 11];
+      W.forEach((w, i) => { stat.getColumn(i + 1).width = w; });
+      stat.mergeCells('A1:K1');
+      stat.getCell('A1').value = `${XL_EVENT}  만족도 조사 통계`;
+      stat.getCell('A1').font = font({ size: 16, bold: true, color: { argb: 'FFFFFFFF' } });
+      stat.getCell('A1').fill = fill(NAVY);
+      stat.getCell('A1').alignment = { vertical: 'middle', indent: 1 };
+      stat.getRow(1).height = 36;
+      stat.mergeCells('A2:K2');
+      stat.getCell('A2').value = `출력 ${now}  ·  척도 1 전혀 아니다 ~ 5 매우 그렇다  ·  만족 비율 = 4·5점 응답 비율  ·  수치는 각 결과 시트에서 자동 계산됩니다`;
+      stat.getCell('A2').font = font({ size: 9, color: { argb: 'FF64748B' } });
+      stat.getCell('A2').alignment = { indent: 1 };
+
+      const ref = (k, col) => `'${info[k].sheet}'!${xlCol(col)}4:${xlCol(col)}${info[k].endRow}`;
+      const sectionTitle = (r, text, color) => {
+        stat.mergeCells(`A${r}:K${r}`);
+        const c = stat.getCell(`A${r}`);
+        c.value = text; c.font = font({ size: 12, bold: true, color: { argb: color } });
+        c.border = { bottom: { style: 'medium', color: { argb: color } } };
+        stat.getRow(r).height = 22;
+      };
+      const head = (r, labels, color) => {
+        labels.forEach((t, i) => {
+          if (t === null) return;
+          const c = stat.getCell(r, i + 1);
+          c.value = t; c.font = font({ bold: true, color: { argb: 'FFFFFFFF' }, size: 9.5 }); c.fill = fill(color);
+          c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = box;
+        });
+        stat.getRow(r).height = 20;
+      };
+      const cellSet = (r, col, value, o = {}) => {
+        const c = stat.getCell(r, col);
+        c.value = value; c.border = box; c.font = font(o.font || {});
+        c.alignment = { horizontal: o.align || 'center', vertical: 'middle', wrapText: !!o.wrap };
+        if (o.fmt) c.numFmt = o.fmt;
+        if (o.fill) c.fill = fill(o.fill);
+        return c;
+      };
+      const avgOf = (vals) => (vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null);
+      const nums = (rows, key) => rows.map((x) => Number((x.answers || {})[key])).filter((n) => n >= 1 && n <= 5);
+
+      // 1) 한눈에 보기
+      let r = 4;
+      sectionTitle(r, '1. 한눈에 보기', NAVY); r++;
+      stat.mergeCells(`B${r}:C${r}`);
+      head(r, ['', '설문', null, '응답 수', '익명', '전체 평균', null, '만족 비율', null, null, null], NAVY);
+      stat.mergeCells(`F${r}:G${r}`); stat.mergeCells(`H${r}:I${r}`);
+      r++;
+      XL_KINDS.forEach(({ k }, i) => {
+        const d = info[k];
+        const scaleCols = d.itemCols.filter((x) => isScale(x.it));
+        const all = scaleCols.flatMap((x) => nums(d.rows, x.it.k));
+        const rng = scaleCols.map((x) => ref(k, x.col)).join(',');
+        stat.mergeCells(`B${r}:C${r}`); stat.mergeCells(`F${r}:G${r}`); stat.mergeCells(`H${r}:I${r}`);
+        cellSet(r, 1, i + 1);
+        cellSet(r, 2, d.title, { align: 'left', font: { bold: true, color: { argb: d.color } } });
+        cellSet(r, 4, d.rows.length, { font: { bold: true } });
+        cellSet(r, 5, d.rows.filter((x) => x.anonymous).length);
+        cellSet(r, 6, rng ? { formula: `IFERROR(AVERAGE(${rng}),"-")`, result: avgOf(all) ?? '-' } : '-', { fmt: '0.00', font: { bold: true } });
+        const hi = all.filter((n) => n >= 4).length;
+        cellSet(r, 8, rng ? { formula: `IFERROR((${scaleCols.map((x) => `COUNTIF(${ref(k, x.col)},">=4")`).join('+')})/COUNT(${rng}),"-")`, result: all.length ? hi / all.length : '-' } : '-', { fmt: '0.0%' });
+        [3, 7, 9, 10, 11].forEach((c) => { stat.getCell(r, c).border = box; });
+        r++;
+      });
+      stat.addConditionalFormatting({ ref: `F${r - 3}:F${r - 1}`, rules: [{ type: 'dataBar', priority: 1, cfvo: [{ type: 'num', value: 1 }, { type: 'num', value: 5 }], color: { argb: 'FF60A5FA' } }] });
+
+      // 2) 응답자 구성
+      r += 1;
+      sectionTitle(r, '2. 응답자 구성', NAVY); r++;
+      const groups = [
+        ['내빈 · 구분', info.visitor.rows, (x) => x.role || '미기재', info.visitor.color],
+        ['운영 참여학생 · 장소', info.student.rows, (x) => x.venue || '미기재', info.student.color],
+        ['관람 학생 · 학년', info.viewer.rows, (x) => (x.student_id ? `${String(x.student_id).charAt(0)}학년` : '익명(학년 미상)'), info.viewer.color]
+      ];
+      groups.forEach(([label, rows, keyFn, color]) => {
+        const cnt = {};
+        rows.forEach((x) => { const g = keyFn(x); cnt[g] = (cnt[g] || 0) + 1; });
+        const entries = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
+        stat.mergeCells(`B${r}:C${r}`);
+        head(r, ['', label, null, '응답 수', '비율', null, null, null, null, null, null], color);
+        r++;
+        if (!entries.length) { stat.mergeCells(`B${r}:C${r}`); cellSet(r, 2, '응답 없음', { align: 'left', font: { color: { argb: 'FF94A3B8' } } }); r++; }
+        entries.forEach(([g, n]) => {
+          stat.mergeCells(`B${r}:C${r}`);
+          cellSet(r, 2, g, { align: 'left' }); stat.getCell(r, 3).border = box;
+          cellSet(r, 4, n); cellSet(r, 5, rows.length ? n / rows.length : 0, { fmt: '0%' });
+          r++;
+        });
+        r++;
+      });
+
+      // 3) 문항별 결과
+      sectionTitle(r, '3. 문항별 결과', NAVY); r++;
+      XL_KINDS.forEach(({ k }) => {
+        const d = info[k];
+        stat.mergeCells(`A${r}:K${r}`);
+        const t = stat.getCell(`A${r}`);
+        t.value = `${d.title}  (응답 ${d.rows.length}건)`; t.font = font({ bold: true, size: 11, color: { argb: 'FFFFFFFF' } }); t.fill = fill(d.color);
+        t.alignment = { vertical: 'middle', indent: 1 }; stat.getRow(r).height = 22; r++;
+        head(r, ['문항', '영역', '내용', '응답 수', '평균', '1점', '2점', '3점', '4점', '5점', '만족 비율'], 'FF334155'); r++;
+        const first = r;
+        d.itemCols.forEach((x) => {
+          const it = x.it, rg = ref(k, x.col);
+          cellSet(r, 1, x.qn, { font: { bold: true } });
+          cellSet(r, 2, it.section, { wrap: true });
+          cellSet(r, 3, it.q, { align: 'left', wrap: true });
+          if (isScale(it)) {
+            const v = nums(d.rows, it.k);
+            cellSet(r, 4, { formula: `COUNT(${rg})`, result: v.length });
+            cellSet(r, 5, { formula: `IFERROR(AVERAGE(${rg}),"-")`, result: avgOf(v) ?? '-' }, { fmt: '0.00', font: { bold: true } });
+            [1, 2, 3, 4, 5].forEach((s) => cellSet(r, 5 + s, { formula: `COUNTIF(${rg},${s})`, result: v.filter((n) => n === s).length }));
+            cellSet(r, 11, { formula: `IFERROR((COUNTIF(${rg},4)+COUNTIF(${rg},5))/COUNT(${rg}),"-")`, result: v.length ? v.filter((n) => n >= 4).length / v.length : '-' }, { fmt: '0.0%' });
+          } else {
+            const n = d.rows.filter((x2) => String((x2.answers || {})[it.k] || '').trim()).length;
+            cellSet(r, 4, n);
+            stat.mergeCells(r, 5, r, 11);
+            cellSet(r, 5, `서술형 문항 · '${d.sheet}' 시트 ${xlCol(x.col)}열에서 응답 확인`, { align: 'left', font: { color: { argb: 'FF64748B' }, italic: true } });
+          }
+          const lines = Math.ceil(String(it.q).length / 34);
+          stat.getRow(r).height = Math.max(20, lines * 14 + 6);
+          if ((r - first) % 2) [1, 2, 3, 4].forEach((c) => { stat.getCell(r, c).fill = fill(SOFT); });
+          r++;
+        });
+        if (r > first) {
+          stat.addConditionalFormatting({ ref: `E${first}:E${r - 1}`, rules: [{ type: 'dataBar', priority: 1, cfvo: [{ type: 'num', value: 1 }, { type: 'num', value: 5 }], color: { argb: 'FF60A5FA' } }] });
+          stat.addConditionalFormatting({ ref: `F${first}:J${r - 1}`, rules: [{ type: 'colorScale', priority: 2, cfvo: [{ type: 'min' }, { type: 'max' }], color: [{ argb: 'FFFFFFFF' }, { argb: 'FFBFDBFE' }] }] });
+        }
+        r++;
+      });
+      stat.pageSetup = { orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+
+      const buf = await wb.xlsx.writeBuffer();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      a.download = `만족도조사_결과_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast('엑셀 파일을 내려받았습니다.');
     }
 
     function downloadSurveyCsv() {
